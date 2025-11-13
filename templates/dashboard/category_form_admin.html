@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+{% load static %}
+
+{% block title %}Admin - {{ title }}{% endblock %}
+
+{% block content %}
+    <div class="min-vh-100 d-flex align-items-center" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+        <div class="container py-5">
+            <div class="row justify-content-center">
+                <div class="col-lg-5 col-md-7">
+                    <!-- Header -->
+                    <div class="text-center mb-5">
+                        <h1 class="display-5 fw-bold text-white mb-3">{{ title }}</h1>
+                        <div class="mx-auto" style="width: 60px; height: 4px; background: linear-gradient(90deg, #ff6b6b, #4ecdc4); border-radius: 2px;"></div>
+                    </div>
+
+                    <!-- Form Card -->
+                    <div class="card border-0 shadow-lg" style="border-radius: 20px; backdrop-filter: blur(10px); background: rgba(255, 255, 255, 0.95);">
+                        <div class="card-body p-5">
+                            <form method="post" class="needs-validation" novalidate>
+                                {% csrf_token %}
+                                
+                                <!-- Form Fields with Custom Styling -->
+                                <div class="form-fields mb-4">
+                                    {{ form|crispy }}
+                                </div>
+
+                                <!-- Action Buttons -->
+                                <div class="d-grid gap-3 mt-4">
+                                    <button type="submit" class="btn btn-lg py-3 fw-semibold position-relative overflow-hidden" 
+                                            style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; border-radius: 15px; color: white; transition: all 0.3s ease;">
+                                        <i class="fas fa-save me-2"></i>
+                                        Save {{ title|cut:"Admin - " }}
+                                        <div class="position-absolute top-0 start-0 w-100 h-100 opacity-0" 
+                                             style="background: linear-gradient(135deg, #764ba2 0%, #667eea 100%); transition: opacity 0.3s ease;"></div>
+                                    </button>
+                                    
+                                    <a href="{% url 'dashboard:category_list_admin' %}" 
+                                       class="btn btn-outline-secondary btn-lg py-3 fw-semibold" 
+                                       style="border-radius: 15px; border-width: 2px; transition: all 0.3s ease;">
+                                        <i class="fas fa-arrow-left me-2"></i>
+                                        Back to List
+                                    </a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Footer Text -->
+                    <div class="text-center mt-4">
+                        <p class="text-white-50 mb-0">
+                            <i class="fas fa-shield-alt me-1"></i>
+                            Secure Admin Panel
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        /* Enhanced Form Styling */
+        .form-fields .form-control,
+        .form-fields .form-select {
+            border-radius: 12px;
+            border: 2px solid #e9ecef;
+            padding: 12px 16px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.9);
+        }
+        
+        .form-fields .form-control:focus,
+        .form-fields .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+            background: white;
+        }
+        
+        .form-fields label {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 8px;
+        }
+        
+        /* Button Hover Effects */
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .btn[type="submit"]:hover .position-absolute {
+            opacity: 1;
+        }
+        
+        .btn-outline-secondary:hover {
+            background: #6c757d;
+            border-color: #6c757d;
+            color: white;
+        }
+        
+        /* Card Animations */
+        .card {
+            animation: slideUp 0.6s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Responsive Adjustments */
+        @media (max-width: 768px) {
+            .card-body {
+                padding: 2rem !important;
+            }
+            
+            .display-5 {
+                font-size: 2rem;
+            }
+        }
+        
+        /* Form Field Focus Animation */
+        .form-fields .form-control,
+        .form-fields .form-select {
+            position: relative;
+        }
+        
+        .form-fields .form-control::placeholder {
+            color: #adb5bd;
+            transition: all 0.3s ease;
+        }
+        
+        .form-fields .form-control:focus::placeholder {
+            opacity: 0.6;
+            transform: translateY(-2px);
+        }
+    </style>
+{% endblock %}

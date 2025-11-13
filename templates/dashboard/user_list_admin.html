@@ -1,0 +1,304 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin - Users{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="display-6 fw-bold text-primary mb-1">
+                        <i class="fas fa-users me-3"></i>User Management
+                    </h1>
+                    <p class="text-muted mb-0">Manage and monitor user accounts</p>
+                </div>
+                <a href="{% url 'dashboard:dashboard_home' %}" 
+                   class="btn btn-outline-primary btn-lg shadow-sm hover-lift">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm h-100 stats-card">
+                <div class="card-body text-center">
+                    <i class="fas fa-users fa-2x text-primary mb-3"></i>
+                    <h3 class="fw-bold">{{ users|length }}</h3>
+                    <p class="text-muted mb-0">Total Users</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm h-100 stats-card">
+                <div class="card-body text-center">
+                    <i class="fas fa-user-shield fa-2x text-success mb-3"></i>
+                    <h3 class="fw-bold">{{ users|length }}</h3>
+                    <p class="text-muted mb-0">Staff Members</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm h-100 stats-card">
+                <div class="card-body text-center">
+                    <i class="fas fa-user-check fa-2x text-info mb-3"></i>
+                    <h3 class="fw-bold">{{ users|length }}</h3>
+                    <p class="text-muted mb-0">Active Users</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm h-100 stats-card">
+                <div class="card-body text-center">
+                    <i class="fas fa-clock fa-2x text-warning mb-3"></i>
+                    <h3 class="fw-bold">{{ users|length }}</h3>
+                    <p class="text-muted mb-0">Recent Logins</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Table -->
+    <div class="card border-0 shadow-lg">
+        <div class="card-header bg-gradient-primary text-white py-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold">
+                    <i class="fas fa-table me-2"></i>User Directory
+                </h5>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-light btn-sm">
+                        <i class="fas fa-download me-1"></i>Export
+                    </button>
+                    <button class="btn btn-light btn-sm">
+                        <i class="fas fa-filter me-1"></i>Filter
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 modern-table">
+                    <thead class="bg-light sticky-top">
+                        <tr>
+                            <th scope="col" class="fw-semibold text-dark border-0 py-3">
+                                <i class="fas fa-hashtag me-1 text-muted"></i>ID
+                            </th>
+                            <th scope="col" class="fw-semibold text-dark border-0 py-3">
+                                <i class="fas fa-user me-1 text-muted"></i>Username
+                            </th>
+                            <th scope="col" class="fw-semibold text-dark border-0 py-3">
+                                <i class="fas fa-envelope me-1 text-muted"></i>Email
+                            </th>
+                            <th scope="col" class="fw-semibold text-dark border-0 py-3">
+                                <i class="fas fa-id-card me-1 text-muted"></i>First Name
+                            </th>
+                            <th scope="col" class="fw-semibold text-dark border-0 py-3">
+                                <i class="fas fa-id-card me-1 text-muted"></i>Last Name
+                            </th>
+                            <th scope="col" class="fw-semibold text-dark border-0 py-3">
+                                <i class="fas fa-phone me-1 text-muted"></i>Phone
+                            </th>
+                            <th scope="col" class="fw-semibold text-dark border-0 py-3">
+                                <i class="fas fa-user-shield me-1 text-muted"></i>Staff
+                            </th>
+                            <th scope="col" class="fw-semibold text-dark border-0 py-3">
+                                <i class="fas fa-toggle-on me-1 text-muted"></i>Status
+                            </th>
+                            <th scope="col" class="fw-semibold text-dark border-0 py-3">
+                                <i class="fas fa-clock me-1 text-muted"></i>Last Login
+                            </th>
+                            <th scope="col" class="fw-semibold text-dark border-0 py-3 text-center">
+                                <i class="fas fa-cogs me-1 text-muted"></i>Actions
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user_obj in users %}
+                            <tr class="user-row">
+                                <td class="py-3">
+                                    <span class="badge bg-light text-dark border">#{{ user_obj.id }}</span>
+                                </td>
+                                <td class="py-3">
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar-circle me-3">
+                                            {{ user_obj.username|first|upper }}
+                                        </div>
+                                        <div>
+                                            <div class="fw-semibold">{{ user_obj.username }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="py-3">
+                                    <span class="text-muted">{{ user_obj.email }}</span>
+                                </td>
+                                <td class="py-3">
+                                    <span class="fw-medium">{{ user_obj.first_name|default:"-" }}</span>
+                                </td>
+                                <td class="py-3">
+                                    <span class="fw-medium">{{ user_obj.last_name|default:"-" }}</span>
+                                </td>
+                                <td class="py-3">
+                                    {% if user_obj.phone_number %}
+                                        <span class="text-muted">
+                                            <i class="fas fa-phone-alt me-1"></i>{{ user_obj.phone_number }}
+                                        </span>
+                                    {% else %}
+                                        <span class="text-muted fst-italic">N/A</span>
+                                    {% endif %}
+                                </td>
+                                <td class="py-3">
+                                    {% if user_obj.is_staff %}
+                                        <span class="badge bg-success-soft text-success px-3 py-2 rounded-pill">
+                                            <i class="fas fa-check-circle me-1"></i>Staff
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-secondary-soft text-secondary px-3 py-2 rounded-pill">
+                                            <i class="fas fa-user me-1"></i>User
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td class="py-3">
+                                    {% if user_obj.is_active %}
+                                        <span class="badge bg-success-soft text-success px-3 py-2 rounded-pill">
+                                            <i class="fas fa-circle me-1" style="font-size: 0.6em;"></i>Active
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-danger-soft text-danger px-3 py-2 rounded-pill">
+                                            <i class="fas fa-circle me-1" style="font-size: 0.6em;"></i>Inactive
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td class="py-3">
+                                    {% if user_obj.last_login %}
+                                        <div class="small">
+                                            <div class="fw-medium">{{ user_obj.last_login|date:"M d, Y" }}</div>
+                                            <div class="text-muted">{{ user_obj.last_login|date:"H:i" }}</div>
+                                        </div>
+                                    {% else %}
+                                        <span class="text-muted fst-italic">Never logged in</span>
+                                    {% endif %}
+                                </td>
+                                <td class="py-3 text-center">
+                                    <a href="{% url 'dashboard:user_detail_admin' user_obj.pk %}" 
+                                       class="btn btn-primary btn-sm rounded-pill shadow-sm hover-lift">
+                                        <i class="fas fa-eye me-1"></i>View Details
+                                    </a>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="10" class="text-center py-5">
+                                    <div class="empty-state">
+                                        <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                                        <h5 class="text-muted">No users found</h5>
+                                        <p class="text-muted mb-0">There are currently no users in the system.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Custom CSS for enhanced styling */
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.stats-card {
+    transition: all 0.3s ease;
+}
+
+.stats-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1) !important;
+}
+
+.avatar-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: bold;
+    font-size: 16px;
+}
+
+.modern-table tbody tr {
+    border-bottom: 1px solid #f1f3f5;
+    transition: all 0.2s ease;
+}
+
+.user-row:hover {
+    background-color: #f8f9ff !important;
+    transform: scale(1.01);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+}
+
+.hover-lift {
+    transition: all 0.3s ease;
+}
+
+.hover-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+.bg-success-soft {
+    background-color: #d1f2eb !important;
+}
+
+.bg-secondary-soft {
+    background-color: #f8f9fa !important;
+}
+
+.bg-danger-soft {
+    background-color: #fdeaea !important;
+}
+
+.empty-state {
+    padding: 2rem;
+}
+
+.card {
+    border-radius: 15px;
+    overflow: hidden;
+}
+
+.table th {
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.badge {
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+@media (max-width: 768px) {
+    .display-6 {
+        font-size: 1.5rem;
+    }
+    
+    .stats-card {
+        margin-bottom: 1rem;
+    }
+    
+    .table-responsive {
+        font-size: 0.85rem;
+    }
+}
+</style>
+{% endblock %}

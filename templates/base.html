@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Musical Hub{% endblock %}</title>
+    
+    {% load static %}
+    
+    {# Bootstrap 5.3.3 CSS #}
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" xintegrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    
+    {# Font Awesome Icons #}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    
+    {# Custom CSS file for your styling #}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    
+    {# Enhanced Header Styling #}
+    <style>
+        /* Enhanced Announcement Bar */
+        .announcement-bar {
+            background: linear-gradient(45deg, #ffc107, #ffeb3b);
+            color: #212529;
+            overflow: hidden;
+            white-space: nowrap;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            position: relative;
+        }
+        
+        .announcement-bar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.1) 50%, transparent 100%);
+            animation: shimmer 3s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .marquee-content {
+            display: inline-block;
+            padding-left: 100%;
+            animation: scroll-left 25s linear infinite;
+            font-weight: 700;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        @keyframes scroll-left {
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(-100%); }
+        }
+
+        /* Enhanced Navigation Bar */
+        .navbar {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 50%, #1a1a1a 100%) !important;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            border-bottom: 3px solid #ffc107;
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        /* Logo Enhancement */
+        .navbar-brand {
+            transition: all 0.3s ease;
+        }
+
+        .navbar-brand:hover {
+            transform: scale(1.05);
+        }
+
+        .navbar-brand img {
+            filter: brightness(1.1) contrast(1.2) drop-shadow(0 2px 4px rgba(255,193,7,0.3));
+            transition: all 0.3s ease;
+        }
+
+        /* Enhanced Navigation Links */
+        .navbar-nav .nav-link {
+            position: relative;
+            padding: 12px 18px !important;
+            margin: 0 8px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            color: #f8f9fa !important;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            overflow: hidden;
+        }
+
+        .navbar-nav .nav-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, #ffc107, #ffeb3b);
+            transition: all 0.4s ease;
+            z-index: -1;
+            border-radius: 25px;
+        }
+
+        .navbar-nav .nav-link:hover::before {
+            left: 0;
+        }
+
+        .navbar-nav .nav-link:hover {
+            color: #212529 !important;
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(255, 193, 7, 0.4);
+        }
+
+        .navbar-nav .nav-link.active {
+            background: linear-gradient(45deg, #28a745, #20c997) !important;
+            color: white !important;
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .navbar-nav .nav-link.active::before {
+            background: linear-gradient(45deg, #20c997, #17a2b8);
+        }
+
+        /* Icon Animations */
+        .navbar-nav .nav-link i {
+            font-size: 1.1rem;
+            margin-right: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .navbar-nav .nav-link:hover i {
+            transform: scale(1.3) rotate(5deg);
+        }
+
+        .navbar-nav .nav-link.active i {
+            animation: bounce 0.6s ease;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-3px); }
+            60% { transform: translateY(-2px); }
+        }
+
+        /* Enhanced Cart Badge */
+        .badge.bg-danger {
+            background: linear-gradient(45deg, #dc3545, #e74c3c) !important;
+            border: 2px solid #fff;
+            box-shadow: 0 2px 8px rgba(220, 53, 69, 0.4);
+            animation: pulse-cart 2s infinite;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .badge.bg-danger::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.3), transparent);
+            transform: rotate(45deg);
+            animation: shine 2s infinite;
+        }
+
+        @keyframes pulse-cart {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        /* Enhanced Search Form */
+        .navbar-nav form {
+            margin: 0 15px;
+        }
+
+        .navbar-nav .form-control {
+            border: 2px solid #495057;
+            border-radius: 25px 0 0 25px;
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            padding: 10px 18px;
+            font-weight: 500;
+            transition: all 0.4s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        .navbar-nav .form-control:focus {
+            background: rgba(255,255,255,0.95);
+            color: #212529;
+            border-color: #ffc107;
+            box-shadow: 0 0 20px rgba(255, 193, 7, 0.4);
+            transform: scale(1.02);
+        }
+
+        .navbar-nav .form-control::placeholder {
+            color: #adb5bd;
+            font-style: italic;
+        }
+
+        .navbar-nav .btn-outline-light {
+            border-radius: 0 25px 25px 0;
+            border: 2px solid #ffc107;
+            background: linear-gradient(45deg, #ffc107, #ffeb3b);
+            color: #212529;
+            padding: 10px 20px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .navbar-nav .btn-outline-light::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, #ffeb3b, #fff176);
+            transition: all 0.3s ease;
+            z-index: -1;
+        }
+
+        .navbar-nav .btn-outline-light:hover::before {
+            left: 0;
+        }
+
+        .navbar-nav .btn-outline-light:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(255, 193, 7, 0.5);
+            border-color: #ffeb3b;
+        }
+
+        /* Authentication Buttons */
+        .btn-primary {
+            background: linear-gradient(45deg, #007bff, #0056b3) !important;
+            border: none !important;
+            border-radius: 25px !important;
+            padding: 10px 20px !important;
+            font-weight: 600 !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.5px !important;
+            transition: all 0.3s ease !important;
+            box-shadow: 0 4px 15px rgba(0, 123, 255, 0.3) !important;
+            position: relative !important;
+            overflow: hidden !important;
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, #0056b3, #004085);
+            transition: all 0.3s ease;
+            z-index: -1;
+        }
+
+        .btn-primary:hover::before {
+            left: 0;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px) scale(1.05) !important;
+            box-shadow: 0 8px 25px rgba(0, 123, 255, 0.5) !important;
+        }
+
+        .btn-outline-light {
+            border: 2px solid #f8f9fa !important;
+            color: #f8f9fa !important;
+            border-radius: 25px !important;
+            padding: 10px 20px !important;
+            font-weight: 600 !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.5px !important;
+            transition: all 0.3s ease !important;
+            background: transparent !important;
+            position: relative !important;
+            overflow: hidden !important;
+        }
+
+        .btn-outline-light::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: #f8f9fa;
+            transition: all 0.3s ease;
+            z-index: -1;
+        }
+
+        .btn-outline-light:hover::before {
+            left: 0;
+        }
+
+        .btn-outline-light:hover {
+            color: #212529 !important;
+            transform: translateY(-3px) scale(1.05) !important;
+            box-shadow: 0 8px 25px rgba(248, 249, 250, 0.4) !important;
+        }
+
+        /* Dropdown Enhancements */
+        .dropdown-menu {
+            background: linear-gradient(135deg, #2d2d2d, #1a1a1a) !important;
+            border: 2px solid #ffc107 !important;
+            border-radius: 15px !important;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4) !important;
+            padding: 15px 0 !important;
+            backdrop-filter: blur(10px) !important;
+            margin-top: 10px !important;
+        }
+
+        .dropdown-item {
+            color: #f8f9fa !important;
+            padding: 12px 25px !important;
+            transition: all 0.3s ease !important;
+            border-radius: 10px !important;
+            margin: 0 10px !important;
+            font-weight: 500 !important;
+        }
+
+        .dropdown-item:hover {
+            background: linear-gradient(45deg, #ffc107, #ffeb3b) !important;
+            color: #212529 !important;
+            transform: translateX(10px) scale(1.02) !important;
+        }
+
+        .dropdown-item i {
+            width: 20px;
+            text-align: center;
+            margin-right: 10px;
+        }
+
+        .dropdown-divider {
+            border-color: #ffc107 !important;
+            opacity: 0.3 !important;
+            margin: 10px 15px !important;
+        }
+
+        /* User Dropdown Toggle */
+        .nav-link.dropdown-toggle {
+            background: linear-gradient(45deg, #17a2b8, #138496) !important;
+            color: white !important;
+            border-radius: 25px !important;
+        }
+
+        .nav-link.dropdown-toggle:hover {
+            background: linear-gradient(45deg, #138496, #117a8b) !important;
+            transform: translateY(-2px) !important;
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 991px) {
+            .navbar-nav .nav-link {
+                margin: 8px 0;
+                text-align: center;
+            }
+            
+            .navbar-nav form {
+                margin: 15px 0;
+                width: 100%;
+            }
+            
+            .navbar-nav .form-control {
+                border-radius: 25px;
+                margin-bottom: 10px;
+            }
+            
+            .navbar-nav .btn-outline-light {
+                border-radius: 25px;
+                width: 100%;
+            }
+            
+            .btn-primary, .btn-outline-light {
+                margin: 5px 0 !important;
+                width: 100% !important;
+            }
+        }
+
+        /* Additional Glow Effects */
+        .navbar-toggler {
+            border: 2px solid #ffc107 !important;
+            border-radius: 8px !important;
+            padding: 8px 12px !important;
+            transition: all 0.3s ease !important;
+        }
+
+        .navbar-toggler:hover {
+            background: rgba(255, 193, 7, 0.1) !important;
+            transform: scale(1.1) !important;
+            box-shadow: 0 0 15px rgba(255, 193, 7, 0.3) !important;
+        }
+
+        .navbar-toggler-icon {
+            filter: invert(1) sepia(1) saturate(5) hue-rotate(175deg) brightness(1.2) !important;
+        }
+
+        /* Navbar Animation on Scroll */
+        .navbar.scrolled {
+            background: linear-gradient(135deg, #0d0d0d 0%, #1a1a1a 50%, #0d0d0d 100%) !important;
+            box-shadow: 0 6px 25px rgba(0,0,0,0.4) !important;
+        }
+
+        /* ===== ENHANCED FOOTER STYLING ===== */
+        .enhanced-footer {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 25%, #1e1e1e 50%, #2a2a2a 75%, #1a1a1a 100%);
+            position: relative;
+            overflow: hidden;
+            border-top: 4px solid #ffc107;
+        }
+
+        .enhanced-footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 20%, rgba(255, 193, 7, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(40, 167, 69, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 60%, rgba(23, 162, 184, 0.1) 0%, transparent 50%);
+            animation: footerGlow 10s ease-in-out infinite alternate;
+        }
+
+        @keyframes footerGlow {
+            0% { opacity: 0.3; transform: scale(1); }
+            100% { opacity: 0.7; transform: scale(1.1); }
+        }
+
+        .footer-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent 0%, rgba(255,255,255,0.02) 50%, transparent 100%);
+            animation: footerShimmer 8s linear infinite;
+        }
+
+        @keyframes footerShimmer {
+            0% { transform: translateX(-100%) rotate(45deg); }
+            100% { transform: translateX(200%) rotate(45deg); }
+        }
+
+        .footer-section {
+            position: relative;
+            z-index: 2;
+            padding: 20px;
+            border-radius: 15px;
+            background: rgba(255,255,255,0.02);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.4s ease;
+            height: 100%;
+        }
+
+        .footer-section:hover {
+            transform: translateY(-10px);
+            background: rgba(255,255,255,0.05);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+            border-color: rgba(255, 193, 7, 0.3);
+        }
+
+        .footer-title {
+            font-weight: 700;
+            font-size: 1.3rem;
+            background: linear-gradient(45deg, #ffc107, #ffeb3b);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1.5rem;
+            position: relative;
+            white-space: nowrap; /* Added to keep text on one line */
+            overflow: hidden;  
+        }
+
+        .footer-icon {
+            color: #ffc107;
+            font-size: 1.4rem;
+            animation: iconPulse 3s ease-in-out infinite;
+            filter: drop-shadow(0 0 8px rgba(255, 193, 7, 0.3));
+        }
+
+        @keyframes iconPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .footer-text {
+            color: #e9ecef;
+            line-height: 1.8;
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .footer-accent-line {
+            height: 3px;
+            background: linear-gradient(90deg, #ffc107, #ffeb3b, transparent);
+            border-radius: 2px;
+            margin-top: 20px;
+            animation: lineGlow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes lineGlow {
+            0% { box-shadow: 0 0 5px rgba(255, 193, 7, 0.3); }
+            100% { box-shadow: 0 0 15px rgba(255, 193, 7, 0.6); }
+        }
+
+        /* Contact Section Styling */
+        .footer-contact-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 0;
+            transition: all 0.3s ease;
+            border-radius: 8px;
+            padding-left: 10px;
+        }
+
+        .footer-contact-item:hover {
+            background: rgba(255, 193, 7, 0.1);
+            transform: translateX(10px);
+            padding-left: 15px;
+        }
+
+        .contact-icon {
+            color: #ffc107;
+            font-size: 1.1rem;
+            width: 25px;
+            text-align: center;
+            animation: iconBounce 4s ease-in-out infinite;
+        }
+
+        @keyframes iconBounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-3px); }
+            60% { transform: translateY(-2px); }
+        }
+
+        .footer-link {
+            color: #e9ecef;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .footer-link:hover {
+            color: #ffc107;
+            text-shadow: 0 0 8px rgba(255, 193, 7, 0.4);
+        }
+
+        .footer-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #ffc107, #ffeb3b);
+            transition: width 0.3s ease;
+        }
+
+        .footer-link:hover::after {
+            width: 100%;
+        }
+
+        /* Social Media Buttons */
+        .social-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .social-btn {
+            position: relative;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            font-size: 1.2rem;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+            border: 2px solid transparent;
+        }
+
+        .social-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border-radius: 50%;
+            opacity: 0;
+            transition: all 0.4s ease;
+            z-index: -1;
+        }
+
+        .social-btn:hover {
+            transform: translateY(-5px) scale(1.1);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        .social-btn:hover::before {
+            opacity: 1;
+        }
+
+        .facebook-btn {
+            color: #4267B2;
+            border-color: #4267B2;
+        }
+        .facebook-btn::before { background: linear-gradient(45deg, #4267B2, #365899); }
+
+        .instagram-btn {
+            color: #E1306C;
+            border-color: #E1306C;
+        }
+        .instagram-btn::before { background: linear-gradient(45deg, #E1306C, #C13584); }
+
+        .twitter-btn {
+            color: #1DA1F2;
+            border-color: #1DA1F2;
+        }
+        .twitter-btn::before { background: linear-gradient(45deg, #1DA1F2, #0d8bd9); }
+
+        .youtube-btn {
+            color: #FF0000;
+            border-color: #FF0000;
+        }
+        .youtube-btn::before { background: linear-gradient(45deg, #FF0000, #cc0000); }
+
+        .social-btn:hover {
+            color: white;
+        }
+
+        /* Social Tooltips */
+        .social-tooltip {
+            position: absolute;
+            bottom: -35px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .social-btn:hover .social-tooltip {
+            opacity: 1;
+            bottom: -40px;
+        }
+
+        /* Newsletter Section */
+        .newsletter-section {
+            background: rgba(255,255,255,0.05);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 193, 7, 0.2);
+        }
+
+        .newsletter-title {
+            color: #ffc107;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .newsletter-input {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+            border-radius: 25px 0 0 25px;
+            padding: 12px 18px;
+        }
+
+        .newsletter-input:focus {
+            background: rgba(255,255,255,0.15);
+            border-color: #ffc107;
+            box-shadow: 0 0 15px rgba(255, 193, 7, 0.2);
+            color: white;
+        }
+
+        .newsletter-input::placeholder {
+            color: #adb5bd;
+        }
+
+        .newsletter-btn {
+            background: linear-gradient(45deg, #ffc107, #ffeb3b);
+            border: none;
+            color: #212529;
+            border-radius: 0 25px 25px 0;
+            padding: 12px 20px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .newsletter-btn:hover {
+            background: linear-gradient(45deg, #ffeb3b, #fff176);
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(255, 193, 7, 0.4);
+        }
+
+        /* Footer Divider */
+        .footer-divider {
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #ffc107, transparent);
+            border: none;
+            margin: 40px 0 30px 0;
+            animation: dividerGlow 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes dividerGlow {
+            0% { box-shadow: 0 0 10px rgba(255, 193, 7, 0.2); }
+            100% { box-shadow: 0 0 20px rgba(255, 193, 7, 0.5); }
+        }
+
+        /* Footer Bottom */
+        .footer-bottom {
+            padding: 20px 0;
+            background: rgba(0,0,0,0.3);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .copyright {
+            color: #adb5bd;
+            font-size: 0.9rem;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .footer-bottom-link {
+            color: #e9ecef;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .footer-bottom-link:hover {
+            color: #ffc107;
+            transform: translateY(-2px);
+        }
+
+        .separator {
+            color: #6c757d;
+        }
+
+        /* Scroll to Top Button */
+        .scroll-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(45deg, #ffc107, #ffeb3b);
+            color: #212529;
+            border: none;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s ease;
+            box-shadow: 0 4px 15px rgba(255, 193, 7, 0.3);
+            z-index: 1000;
+        }
+
+        .scroll-to-top.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .scroll-to-top:hover {
+            transform: translateY(-5px) scale(1.1);
+            box-shadow: 0 8px 25px rgba(255, 193, 7, 0.5);
+            background: linear-gradient(45deg, #ffeb3b, #fff176);
+        }
+
+        /* Mobile Responsiveness for Footer */
+        @media (max-width: 768px) {
+            .footer-section {
+                margin-bottom: 30px;
+            }
+            
+            .social-buttons {
+                justify-content: center;
+            }
+            
+            .footer-links {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .newsletter-section {
+                text-align: center;
+            }
+            
+            .scroll-to-top {
+                bottom: 20px;
+                right: 20px;
+                width: 45px;
+                height: 45px;
+            }
+        }
+    </style>
+
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="d-flex flex-column min-vh-100">
+    {# Enhanced Announcement Bar #}
+    <div class="announcement-bar">
+        <div class="marquee-content fw-bold">
+            &nbsp; ★ &nbsp; FREE HOME DELIVERY ON ALL ORDERS &nbsp; ★ &nbsp; 24/7 CUSTOMER SUPPORT &nbsp; ★ &nbsp; 30-DAY MONEY BACK GUARANTEE &nbsp; ★ &nbsp; FREE HOME DELIVERY ON ALL ORDERS &nbsp;
+        </div>
+    </div>
+    
+    {# Enhanced Navigation Bar #}
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark py-3">
+        <div class="container-fluid">
+            {# Website Logo and Brand Name #}
+            <a class="navbar-brand" href="{% url 'home' %}">
+                <img src="{% static 'images/logo.png' %}" alt="Musical Hub Logo" height="60" class="d-inline-block align-text-top me-2">
+            </a>
+            
+            {# Navbar Toggler for mobile view #}
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            {# Navigation links and search form #}
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link active" aria-current="page" href="{% url 'home' %}">
+                            <i class="fas fa-home me-1"></i> Home
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'products:instrument_list' %}">
+                            <i class="fas fa-guitar me-1"></i> Shop Instruments
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'cart:view_cart' %}">
+                            <i class="fas fa-shopping-cart"></i> Cart
+                            {% if cart_item_count %}
+                                <span class="badge bg-danger rounded-pill align-middle ms-1">{{ cart_item_count }}</span>
+                            {% endif %}
+                        </a>
+                    </li>
+                    {# Feedback Link #}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'feedback:feedback_form' %}">
+                            <i class="fas fa-comment-dots me-1"></i> Feedback
+                        </a>
+                    </li>
+                    {# Contact Us Link - Fixed Position and Icon #}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'contact:contact_us' %}">
+                            <i class="fas fa-envelope me-1"></i> Contact Us
+                        </a>
+                    </li>
+                </ul>
+
+                
+                {# Search and User Authentication #}
+                <ul class="navbar-nav ms-auto">
+                    <form class="d-flex" action="{% url 'products:instrument_search' %}" method="get">
+                        <div class="input-group">
+                            <input class="form-control" type="search" placeholder="Search instruments..." aria-label="Search" name="q">
+                            <button class="btn btn-outline-light" type="submit"><i class="fas fa-search"></i></button>
+                        </div>
+                    </form>
+                    {% if user.is_authenticated %}
+                        <li class="nav-item dropdown ms-lg-3">
+                            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-user-circle"></i> {{ user.username }}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
+                                <li><a class="dropdown-item" href="{% url 'profile' %}"><i class="fas fa-user"></i>Profile</a></li>
+                                <li><a class="dropdown-item" href="{% url 'orders:order_history' %}"><i class="fas fa-box"></i>My Orders</a></li>
+                                {% if user.is_staff %}
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item" href="{% url 'dashboard:dashboard_home' %}"><i class="fas fa-tachometer-alt"></i>Admin Dashboard</a></li>
+                                {% endif %}
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form action="{% url 'logout' %}" method="post">
+                                        {% csrf_token %}
+                                        <button type="submit" class="dropdown-item"><i class="fas fa-sign-out-alt"></i>Logout</button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item ms-lg-3">
+                            <a class="btn btn-primary me-2" href="{% url 'login' %}">
+                                <i class="fas fa-sign-in-alt me-1"></i> Login
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="btn btn-outline-light" href="{% url 'register' %}">
+                                <i class="fas fa-user-plus me-1"></i> Register
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container mt-4 flex-grow-1">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    
+        {% block content %}
+        {% endblock %}
+    </div>
+    
+    {# Enhanced Footer Code #}
+    <footer class="enhanced-footer text-white pt-5 pb-4 mt-auto">
+        <div class="footer-overlay"></div>
+        <div class="container position-relative">
+            <div class="row">
+                {# Shop Details Column #}
+                <div class="col-md-4 col-sm-6 mb-4">
+                    <div class="footer-section">
+                        <h5 class="footer-title text-uppercase mb-4">
+                            <i class="fas fa-store me-2 footer-icon"></i> Musical Hub
+                        </h5>
+                        <p class="footer-text">Your one-stop shop for all your musical needs. From guitars to pianos, we have the perfect instrument for every musician.</p>
+                        <div class="footer-accent-line"></div>
+                    </div>
+                </div>
+
+                {# Quick Links Column #}
+                <div class="col-md-2 col-sm-6 mb-4">
+                    <div class="footer-section">
+                        <h5 class="footer-title text-uppercase mb-4">
+                            <i class="fas fa-link me-2 footer-icon"></i>Quick Links
+                        </h5>
+                        <ul class="list-unstyled">
+                            <li><a href="{% url 'home' %}" class="footer-link">Home</a></li>
+                            <li><a href="{% url 'products:instrument_list' %}" class="footer-link">Shop</a></li>
+                            <li><a href="{% url 'cart:view_cart' %}" class="footer-link">Cart</a></li>
+                            <li><a href="{% url 'feedback:feedback_form' %}" class="footer-link">Feedback</a></li>
+                            {% if user.is_authenticated %}
+                                <li><a href="{% url 'profile' %}" class="footer-link">Profile</a></li>
+                                <li><a href="{% url 'orders:order_history' %}" class="footer-link">My Orders</a></li>
+                            {% else %}
+                                <li><a href="{% url 'login' %}" class="footer-link">Login</a></li>
+                                <li><a href="{% url 'register' %}" class="footer-link">Register</a></li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                </div>
+
+                {# Contact Us Column #}
+                <div class="col-md-3 col-sm-6 mb-4">
+                    <div class="footer-section">
+                        <h5 class="footer-title text-uppercase mb-4">
+                            <i class="fas fa-headset me-2 footer-icon"></i> Contact Us
+                        </h5>
+                        <div class="footer-contact-item">
+                            <i class="fas fa-map-marker-alt contact-icon me-2"></i>
+                            <span class="footer-text">456 Verle (Talewadi),Tal-Sawantwadi 416531</span>
+                        </div>
+                        <div class="footer-contact-item">
+                            <i class="fas fa-envelope contact-icon me-2"></i>
+                            <a href="mailto:hubmusical3@gmail.com" class="footer-link">hubmusical3@gmail.com</a>
+                        </div>
+                        <div class="footer-contact-item">
+                            <i class="fas fa-phone-alt contact-icon me-2"></i>
+                            <a href="tel:+9404273910" class="footer-link">+91 9404273910</a>
+                        </div>
+                        <h6 class="mt-4 mb-3 text-white">Follow Us:</h6>
+                        <div class="social-buttons">
+                            <a href="#" class="social-btn facebook-btn" target="_blank" aria-label="Facebook">
+                                <i class="fab fa-facebook-f"></i>
+                                <span class="social-tooltip">Facebook</span>
+                            </a>
+                            <a href="#" class="social-btn instagram-btn" target="_blank" aria-label="Instagram">
+                                <i class="fab fa-instagram"></i>
+                                <span class="social-tooltip">Instagram</span>
+                            </a>
+                            <a href="#" class="social-btn twitter-btn" target="_blank" aria-label="Twitter">
+                                <i class="fab fa-twitter"></i>
+                                <span class="social-tooltip">Twitter</span>
+                            </a>
+                            <a href="#" class="social-btn youtube-btn" target="_blank" aria-label="YouTube">
+                                <i class="fab fa-youtube"></i>
+                                <span class="social-tooltip">YouTube</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                {# Newsletter Column #}
+                <div class="col-md-3 col-sm-6 mb-4">
+                    <div class="footer-section">
+                        <h5 class="footer-title text-uppercase mb-4">
+                            <i class="fas fa-envelope-open-text me-2 footer-icon"></i> Newsletter
+                        </h5>
+                        <p class="footer-text">Stay updated with our latest offers and news!</p>
+                        <div class="input-group mb-3 newsletter-section">
+                            <input type="email" class="form-control newsletter-input" placeholder="Your email" aria-label="Your email" aria-describedby="button-addon2">
+                            <button class="btn newsletter-btn" type="button" id="button-addon2">Subscribe</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="footer-divider">
+
+            {# Footer Bottom Section #}
+            <div class="row footer-bottom text-center">
+                <div class="col-md-6 mb-2 mb-md-0">
+                    <p class="copyright mb-0">&copy; 2025 Musical Hub. All Rights Reserved.</p>
+                </div>
+                
+            </div>
+        </div>
+    </footer>
+
+    {# Scroll to Top Button #}
+    <button class="scroll-to-top" onclick="scrollToTop()">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    {# Bootstrap 5.3.3 JS Bundle (Popper included) #}
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" xintegrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+
+    <script>
+        // Scroll to Top functionality
+        const scrollToTopButton = document.querySelector('.scroll-to-top');
+
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 300) { // Show button after scrolling 300px
+                scrollToTopButton.classList.add('visible');
+            } else {
+                scrollToTopButton.classList.remove('visible');
+            }
+        });
+
+        function scrollToTop() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+
+        // Navbar scroll animation
+        const navbar = document.querySelector('.navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) { // Add 'scrolled' class after 50px scroll
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

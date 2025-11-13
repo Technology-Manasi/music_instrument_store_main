@@ -1,0 +1,540 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Order #{{ order.id }} Details - Musical Hub{% endblock %}
+
+{% block content %}
+    <div class="order-hero-section">
+        <h1 class="order-title">
+            <span class="order-icon">📋</span>
+            Order Details
+            <span class="order-id">#{{ order.id }}</span>
+        </h1>
+    </div>
+
+    <div class="order-container">
+        <div class="order-main-content">
+            <div class="order-info-card">
+                <div class="card-header">
+                    <h3><span class="header-icon">ℹ️</span> Order Information</h3>
+                </div>
+                <div class="card-content">
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <span class="info-label">Order ID</span>
+                            <span class="info-value primary">{{ order.id }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Order Date</span>
+                            <span class="info-value">{{ order.created|date:"M d, Y" }} at {{ order.created|date:"H:i" }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Total Amount</span>
+                            <span class="info-value amount">₹{{ order.total_amount|floatformat:2 }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Payment Status</span>
+                            <div class="status-container">
+                                {% if order.paid %}
+                                    <span class="status-badge success">✓ Paid</span>
+                                {% else %}
+                                    <span class="status-badge danger">⚠ Unpaid</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="info-item full-width">
+                            <span class="info-label">Order Status</span>
+                            {% with status_display=order.get_order_status_display %}
+                                {% if order.order_status == 'PENDING' %}
+                                    <span class="status-badge warning">⏱ {{ status_display }}</span>
+                                {% elif order.order_status == 'PROCESSING' %}
+                                    <span class="status-badge info">🔄 {{ status_display }}</span>
+                                {% elif order.order_status == 'SHIPPED' %}
+                                    <span class="status-badge primary">🚚 {{ status_display }}</span>
+                                {% elif order.order_status == 'DELIVERED' %}
+                                    <span class="status-badge success">📦 {{ status_display }}</span>
+                                {% elif order.order_status == 'CANCELLED' %}
+                                    <span class="status-badge danger">❌ {{ status_display }}</span>
+                                {% else %}
+                                    <span class="status-badge secondary">❓ {{ status_display }}</span>
+                                {% endif %}
+                            {% endwith %}
+                        </div>
+                        <div class="info-item full-width delivery-info">
+                            <span class="info-label">Estimated Delivery</span>
+                            <span class="info-value delivery-date">{{ estimated_delivery_date|date:"M d, Y" }}</span>
+                        </div>
+                    </div>
+
+                    <div class="items-section">
+                        <h4 class="section-title">📦 Items in Order</h4>
+                        <div class="items-list">
+                            {% for item in order.items.all %}
+                                <div class="order-item">
+                                    <a href="{% url 'products:instrument_detail' item.product.id item.product.slug %}" class="item-image-link">
+                                        {% if item.product.image %}
+                                            <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="item-image">
+                                        {% else %}
+                                            <img src="{% static 'images/placeholder.png' %}" alt="No image" class="item-image">
+                                        {% endif %}
+                                    </a>
+                                    <div class="item-details">
+                                        <a href="{% url 'products:instrument_detail' item.product.id item.product.slug %}" class="item-name">{{ item.product.name }}</a>
+                                        <span class="item-quantity">Quantity: {{ item.quantity }}</span>
+                                    </div>
+                                    <span class="item-cost">₹{{ item.get_cost|floatformat:2 }}</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="order-sidebar">
+            <div class="sidebar-card shipping-card">
+                <div class="card-header">
+                    <h3><span class="header-icon">🚀</span> Shipping Address</h3>
+                </div>
+                <div class="card-content">
+                    <div class="address-info">
+                        <div class="customer-name">{{ order.user.get_full_name }}</div>
+                        <div class="address-line">{{ order.address.street_address }}</div>
+                        <div class="address-line">{{ order.address.city }}, {{ order.address.state }} - {{ order.address.zip_code }}</div>
+                        <div class="address-line">{{ order.address.country }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="back-button-container">
+        <a href="{% url 'orders:order_history' %}" class="back-btn">
+            ← Back to Order History
+        </a>
+    </div>
+{% endblock %}
+
+{% block extra_head %}
+    <style>
+        /* Modern CSS Variables */
+        :root {
+            --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-success: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --gradient-warning: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            --gradient-danger: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            --gradient-info: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);
+            --gradient-card: linear-gradient(145deg, #ffffff 0%, #f8f9fa 100%);
+            --shadow-light: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-medium: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-heavy: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --border-radius: 16px;
+            --glass-bg: rgba(255, 255, 255, 0.25);
+            --glass-border: rgba(255, 255, 255, 0.18);
+        }
+
+        /* Global Styles */
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        /* Hero Section */
+        .order-hero-section {
+            background: var(--gradient-primary);
+            padding: 3rem 0;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .order-hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            animation: float 20s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .order-title {
+            color: white;
+            font-size: clamp(1.8rem, 4vw, 2.5rem);
+            font-weight: 700;
+            text-align: center;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .order-icon {
+            font-size: 2.5rem;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .order-id {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        /* Container Layout */
+        .order-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .order-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Card Styles */
+        .order-info-card,
+        .sidebar-card {
+            background: var(--gradient-card);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-medium);
+            overflow: hidden;
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .order-info-card:hover,
+        .sidebar-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-heavy);
+        }
+
+        .card-header {
+            background: var(--gradient-primary);
+            color: white;
+            padding: 1.5rem;
+            margin: 0;
+        }
+
+        .card-header h3 {
+            margin: 0;
+            font-size: 1.25rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .header-icon {
+            font-size: 1.5rem;
+        }
+
+        .card-content {
+            padding: 2rem;
+        }
+
+        /* Info Grid */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .info-item.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .info-label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .info-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .info-value.primary {
+            color: #667eea;
+            font-size: 1.3rem;
+        }
+
+        .info-value.amount {
+            font-size: 1.5rem;
+            background: var(--gradient-success);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .delivery-info {
+            background: linear-gradient(135deg, #e8f5e8 0%, #f0f9ff 100%);
+            padding: 1rem;
+            border-radius: 12px;
+            border: 1px solid rgba(34, 197, 94, 0.2);
+        }
+
+        .delivery-date {
+            color: #059669;
+            font-size: 1.2rem;
+        }
+
+        /* Status Badges */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: white;
+            min-width: 120px;
+            justify-content: center;
+            text-align: center;
+            box-shadow: var(--shadow-light);
+            transition: all 0.3s ease;
+        }
+
+        .status-badge:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .status-badge.success { background: var(--gradient-success); }
+        .status-badge.warning { background: var(--gradient-warning); color: #1f2937; }
+        .status-badge.danger { background: var(--gradient-danger); }
+        .status-badge.info { background: var(--gradient-info); }
+        .status-badge.primary { background: var(--gradient-primary); }
+        .status-badge.secondary { background: linear-gradient(135deg, #9ca3af 0%, #6b7280 100%); }
+
+        /* Items Section */
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 1rem;
+            padding-top: 1rem;
+            border-top: 2px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .items-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .order-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .order-item:hover {
+            transform: translateX(5px);
+            box-shadow: var(--shadow-medium);
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .item-image {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 12px;
+            box-shadow: var(--shadow-light);
+            transition: transform 0.3s ease;
+        }
+
+        .item-image:hover {
+            transform: scale(1.05);
+        }
+
+        .item-details {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .item-name {
+            font-weight: 600;
+            color: #1f2937;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .item-name:hover {
+            color: #667eea;
+        }
+
+        .item-quantity {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .item-cost {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #059669;
+        }
+
+        /* Sidebar */
+        .order-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            height: fit-content;
+            position: sticky;
+            top: 2rem;
+        }
+
+        .shipping-card .card-header {
+            background: var(--gradient-success);
+        }
+
+        .address-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .customer-name {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #1f2937;
+        }
+
+        .address-line {
+            color: #6b7280;
+            line-height: 1.5;
+        }
+
+        /* Back Button */
+        .back-button-container {
+            margin-top: 3rem;
+            text-align: center;
+            padding-bottom: 2rem;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 2rem;
+            background: var(--gradient-card);
+            color: #6b7280;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 600;
+            border: 2px solid #e5e7eb;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-light);
+        }
+
+        .back-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-medium);
+            color: #667eea;
+            border-color: #667eea;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .order-hero-section {
+                padding: 2rem 0;
+            }
+
+            .order-title {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .order-item {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .order-sidebar {
+                position: static;
+            }
+        }
+
+        /* Animation for better UX */
+        .order-info-card,
+        .sidebar-card {
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Micro-interactions */
+        .status-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        @media (min-width: 640px) {
+            .status-container {
+                flex-direction: row;
+                align-items: center;
+            }
+        }
+    </style>
+{% endblock %}

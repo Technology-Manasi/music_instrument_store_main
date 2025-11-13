@@ -1,0 +1,236 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin - Categories{% endblock %}
+
+{% block content %}
+    <div class="min-vh-100" style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);">
+        <div class="container-fluid py-5">
+            <!-- Header Section -->
+            <div class="row mb-5">
+                <div class="col-12">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <h1 class="display-6 fw-bold mb-2" style="color: #2c3e50;">
+                                <i class="fas fa-layer-group me-3" style="color: #3498db;"></i>
+                                Category Management
+                            </h1>
+                            <p class="text-muted mb-0">Manage and organize your content categories</p>
+                        </div>
+                        <div class="d-none d-md-block">
+                            <div class="bg-white rounded-pill px-4 py-2 shadow-sm">
+                                <i class="fas fa-database me-2 text-primary"></i>
+                                <span class="fw-semibold">{{ categories.count }} Categories</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="d-flex flex-wrap gap-3 align-items-center">
+                        <a href="{% url 'dashboard:dashboard_home' %}" 
+                           class="btn btn-outline-secondary btn-lg px-4 py-2 rounded-pill">
+                            <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                        </a>
+                        <a href="{% url 'dashboard:category_create_admin' %}" 
+                           class="btn btn-lg px-4 py-2 rounded-pill fw-semibold shadow-sm"
+                           style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; color: white; transition: all 0.3s ease;">
+                            <i class="fas fa-plus-circle me-2"></i>Add New Category
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Table Card -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card border-0 shadow-lg rounded-4" style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);">
+                        <div class="card-header bg-transparent border-0 p-4">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <h5 class="mb-0 fw-bold" style="color: #2c3e50;">
+                                    <i class="fas fa-list me-2 text-primary"></i>Categories Overview
+                                </h5>
+                                <div class="d-flex gap-2">
+                                    <button class="btn btn-outline-primary btn-sm rounded-pill" disabled>
+                                        <i class="fas fa-filter me-1"></i>Filter
+                                    </button>
+                                    <button class="btn btn-outline-primary btn-sm rounded-pill" disabled>
+                                        <i class="fas fa-search me-1"></i>Search
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0">
+                                    <thead style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                                        <tr>
+                                            <th scope="col" class="text-white fw-semibold py-4 px-4 border-0">
+                                                <i class="fas fa-hashtag me-2"></i>ID
+                                            </th>
+                                            <th scope="col" class="text-white fw-semibold py-4 px-4 border-0">
+                                                <i class="fas fa-tag me-2"></i>Category Name
+                                            </th>
+                                            <th scope="col" class="text-white fw-semibold py-4 px-4 border-0">
+                                                <i class="fas fa-link me-2"></i>Slug
+                                            </th>
+                                            <th scope="col" class="text-white fw-semibold py-4 px-4 border-0 text-center">
+                                                <i class="fas fa-cogs me-2"></i>Actions
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for category in categories %}
+                                            <tr class="table-row-hover" style="transition: all 0.3s ease;">
+                                                <td class="px-4 py-4">
+                                                    <span class="badge bg-light text-dark rounded-pill px-3 py-2 fw-semibold">
+                                                        #{{ category.id }}
+                                                    </span>
+                                                </td>
+                                                <td class="px-4 py-4">
+                                                    <div class="d-flex align-items-center">
+                                                        <div class="rounded-circle me-3 d-flex align-items-center justify-content-center" 
+                                                             style="width: 40px; height: 40px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                                                            <i class="fas fa-folder text-white"></i>
+                                                        </div>
+                                                        <div>
+                                                            <h6 class="mb-0 fw-semibold">{{ category.name }}</h6>
+                                                            <small class="text-muted">Category</small>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td class="px-4 py-4">
+                                                    <code class="bg-light px-3 py-2 rounded-pill text-primary">{{ category.slug }}</code>
+                                                </td>
+                                                <td class="px-4 py-4 text-center">
+                                                    <div class="btn-group" role="group">
+                                                        <a href="{% url 'dashboard:category_update_admin' category.pk %}" 
+                                                           class="btn btn-outline-primary btn-sm rounded-pill me-2 px-3 py-2">
+                                                            <i class="fas fa-edit me-1"></i>Edit
+                                                        </a>
+                                                        <form action="{% url 'dashboard:category_delete_admin' category.pk %}" 
+                                                              method="post" class="d-inline">
+                                                            {% csrf_token %}
+                                                            <button type="submit" 
+                                                                    class="btn btn-outline-danger btn-sm rounded-pill px-3 py-2"
+                                                                    onclick="return confirm('Are you sure you want to delete {{ category.name }}?');">
+                                                                <i class="fas fa-trash me-1"></i>Delete
+                                                            </button>
+                                                        </form>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        {% empty %}
+                                            <tr>
+                                                <td colspan="4" class="text-center py-5">
+                                                    <div class="empty-state">
+                                                        <i class="fas fa-folder-open display-1 text-muted mb-3"></i>
+                                                        <h5 class="text-muted mb-2">No categories found</h5>
+                                                        <p class="text-muted mb-4">Get started by creating your first category</p>
+                                                        <a href="{% url 'dashboard:category_create_admin' %}" 
+                                                           class="btn btn-primary rounded-pill px-4">
+                                                            <i class="fas fa-plus me-2"></i>Create Category
+                                                        </a>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        /* Table Row Hover Effects */
+        .table-row-hover:hover {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Button Hover Effects */
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+        }
+        
+        .btn[style*="linear-gradient"]:hover {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%) !important;
+        }
+        
+        /* Card Animation */
+        .card {
+            animation: slideUp 0.6s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Empty State Animations */
+        .empty-state i {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 0.5; }
+            50% { opacity: 1; }
+            100% { opacity: 0.5; }
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .display-6 {
+                font-size: 1.5rem;
+            }
+            
+            .btn-group {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+            
+            .btn-group .btn {
+                margin: 0 !important;
+            }
+            
+            .card-header .d-flex {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+        
+        /* Custom Scrollbar for Table */
+        .table-responsive::-webkit-scrollbar {
+            height: 8px;
+        }
+        
+        .table-responsive::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        .table-responsive::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+        }
+        
+        .table-responsive::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+        }
+    </style>
+{% endblock %}

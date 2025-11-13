@@ -1,0 +1,740 @@
+{% extends 'base.html' %}
+
+{% load crispy_forms_tags %}
+{% load static %}
+
+{% block title %}Login{% endblock %}
+
+{% block extra_head %}
+<style>
+    /* Import Google Fonts */
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap');
+    
+    /* Global Reset */
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    /* Vibrant Multi-Color Gradient Background */
+    body.login-background {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Inter', sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #f5576c 75%, #4facfe 100%);
+        position: relative;
+        overflow: hidden;
+    }
+
+    /* Animated Background Elements */
+    body.login-background::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: 
+            radial-gradient(circle at 25% 25%, rgba(102, 126, 234, 0.4) 0%, transparent 50%),
+            radial-gradient(circle at 75% 75%, rgba(240, 147, 251, 0.4) 0%, transparent 50%),
+            radial-gradient(circle at 50% 0%, rgba(79, 172, 254, 0.3) 0%, transparent 50%);
+        animation: gradientShift 15s ease-in-out infinite;
+        z-index: 1;
+    }
+
+    body.login-background::after {
+        content: '';
+        position: absolute;
+        width: 200%;
+        height: 200%;
+        background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23764ba2' fill-opacity='0.08'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") repeat;
+        animation: patternMove 20s linear infinite;
+        z-index: 1;
+    }
+
+    @keyframes gradientShift {
+        0%, 100% { transform: translateX(0) translateY(0) rotate(0deg); }
+        33% { transform: translateX(-20px) translateY(-30px) rotate(120deg); }
+        66% { transform: translateX(20px) translateY(20px) rotate(240deg); }
+    }
+
+    @keyframes patternMove {
+        0% { transform: translate(0, 0); }
+        100% { transform: translate(60px, 60px); }
+    }
+
+    /* Vibrant Glassmorphism Form Card */
+    .card.login-form-card {
+        position: relative;
+        z-index: 10;
+        width: 420px;
+        max-width: 90vw;
+        background: linear-gradient(145deg, rgba(102, 126, 234, 0.25), rgba(118, 75, 162, 0.25)) !important;
+        padding: 48px 36px !important;
+        border-radius: 32px !important;
+        border: 2px solid rgba(102, 126, 234, 0.3) !important;
+        box-shadow: 
+            0 25px 50px rgba(118, 75, 162, 0.3),
+            0 0 0 1px rgba(102, 126, 234, 0.2),
+            inset 0 1px 0 rgba(240, 147, 251, 0.3) !important;
+        backdrop-filter: blur(30px) !important;
+        -webkit-backdrop-filter: blur(30px) !important;
+        animation: cardFloatIn 1s cubic-bezier(0.23, 1, 0.32, 1);
+        overflow: hidden;
+    }
+
+    /* Floating Card Animation */
+    @keyframes cardFloatIn {
+        0% {
+            opacity: 0;
+            transform: translateY(60px) scale(0.8) rotateX(10deg);
+        }
+        100% {
+            opacity: 1;
+            transform: translateY(0) scale(1) rotateX(0deg);
+        }
+    }
+
+    /* Card Shine Effect */
+    .card.login-form-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(240, 147, 251, 0.4), transparent);
+        transition: left 0.6s ease;
+    }
+
+    .card.login-form-card:hover::before {
+        left: 100%;
+    }
+
+    /* Colorful Modern Title */
+    .card.login-form-card h1 {
+        font-family: 'Poppins', sans-serif !important;
+        font-size: 36px !important;
+        font-weight: 700 !important;
+        text-align: center;
+        margin-bottom: 48px !important;
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 50%, #4facfe 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        position: relative;
+        letter-spacing: -0.5px;
+        animation: titlePulse 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes titlePulse {
+        0% { 
+            filter: brightness(1);
+            transform: translateY(0);
+        }
+        100% { 
+            filter: brightness(1.1);
+            transform: translateY(-2px);
+        }
+    }
+
+    /* Floating Label Input Groups */
+    .card.login-form-card .form-group {
+        position: relative;
+        width: 100%;
+        margin: 32px 0;
+        animation: inputSlideIn 0.8s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+    }
+
+    .card.login-form-card .form-group:nth-child(2) { animation-delay: 0.1s; }
+    .card.login-form-card .form-group:nth-child(3) { animation-delay: 0.2s; }
+
+    @keyframes inputSlideIn {
+        0% {
+            opacity: 0;
+            transform: translateX(-50px) rotateY(-10deg);
+        }
+        100% {
+            opacity: 1;
+            transform: translateX(0) rotateY(0deg);
+        }
+    }
+
+    .card.login-form-card .form-group label {
+        display: none !important;
+    }
+
+    /* Modern Colorful Glass Input Fields */
+    .card.login-form-card .form-group input.form-control {
+        width: 100%;
+        height: 58px;
+        background: linear-gradient(145deg, rgba(102, 126, 234, 0.3), rgba(240, 147, 251, 0.2)) !important;
+        border: 2px solid rgba(79, 172, 254, 0.4) !important;
+        outline: none !important;
+        border-radius: 20px !important;
+        font-size: 16px !important;
+        font-weight: 500 !important;
+        color: #2d3748 !important;
+        padding: 0 60px 0 24px !important;
+        margin: 0 !important;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        box-shadow: 
+            0 8px 32px rgba(118, 75, 162, 0.2),
+            inset 0 1px 0 rgba(240, 147, 251, 0.3) !important;
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        font-family: 'Inter', sans-serif;
+    }
+
+    .card.login-form-card .form-group input.form-control:focus {
+        border-color: rgba(240, 147, 251, 0.7) !important;
+        background: linear-gradient(145deg, rgba(79, 172, 254, 0.3), rgba(102, 126, 234, 0.3)) !important;
+        box-shadow: 
+            0 0 0 4px rgba(240, 147, 251, 0.4),
+            0 16px 40px rgba(118, 75, 162, 0.3),
+            inset 0 1px 0 rgba(79, 172, 254, 0.4) !important;
+        transform: translateY(-3px) scale(1.02) !important;
+    }
+
+    .card.login-form-card .form-group input.form-control::placeholder {
+        color: rgba(45, 55, 72, 0.7) !important;
+        font-weight: 400 !important;
+        transition: all 0.3s ease !important;
+    }
+
+    .card.login-form-card .form-group input.form-control:focus::placeholder {
+        color: rgba(45, 55, 72, 0.5) !important;
+        transform: translateX(10px);
+    }
+
+    /* Enhanced Colorful Icons with Pulse Effect */
+    .card.login-form-card .form-group i {
+        position: absolute;
+        right: 20px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 22px !important;
+        color: rgba(118, 75, 162, 0.8) !important;
+        pointer-events: none;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        z-index: 5;
+    }
+
+    .card.login-form-card .form-group input.form-control:focus + i {
+        color: #f093fb !important;
+        transform: translateY(-50%) scale(1.2) !important;
+        filter: drop-shadow(0 0 8px rgba(240, 147, 251, 0.5));
+        animation: iconPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes iconPulse {
+        0%, 100% { transform: translateY(-50%) scale(1.2); }
+        50% { transform: translateY(-50%) scale(1.3); }
+    }
+
+    /* Modern Remember Section */
+    .remember {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 15px !important;
+        margin: 40px 0 !important;
+        animation: fadeInUp 0.8s ease-out 0.3s both;
+    }
+
+    @keyframes fadeInUp {
+        0% {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        100% {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .remember label {
+        color: rgba(45, 55, 72, 0.9) !important;
+        display: flex;
+        align-items: center;
+        margin-bottom: 0 !important;
+        font-weight: 500 !important;
+        cursor: pointer;
+        transition: all 0.3s ease !important;
+        user-select: none;
+    }
+
+    .remember label:hover {
+        color: #2d3748 !important;
+        transform: translateX(2px);
+    }
+
+    .remember label input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+        margin-right: 12px !important;
+        accent-color: #f093fb !important;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        filter: drop-shadow(0 2px 4px rgba(240, 147, 251, 0.4));
+    }
+
+    .remember a {
+        color: rgba(45, 55, 72, 0.9) !important;
+        text-decoration: none !important;
+        font-weight: 600 !important;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        position: relative;
+        padding: 8px 0;
+    }
+
+    .remember a::after {
+        content: '';
+        position: absolute;
+        bottom: 6px;
+        left: 0;
+        width: 0;
+        height: 2px;
+        background: linear-gradient(90deg, #f093fb, #4facfe);
+        transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        border-radius: 1px;
+    }
+
+    .remember a:hover::after {
+        width: 100%;
+    }
+
+    .remember a:hover {
+        color: #2d3748 !important;
+        transform: translateY(-2px);
+        text-shadow: 0 2px 8px rgba(240, 147, 251, 0.3);
+    }
+
+    /* Vibrant Gradient Button with Morphing Effect */
+    .login-btn {
+        width: 100% !important;
+        height: 58px !important;
+        font-size: 17px !important;
+        font-weight: 600 !important;
+        color: #2d3748 !important;
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 50%, #f093fb 100%) !important;
+        background-size: 200% 200%;
+        border: none !important;
+        outline: none !important;
+        border-radius: 20px !important;
+        cursor: pointer !important;
+        margin-top: 16px !important;
+        position: relative;
+        overflow: hidden;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        box-shadow: 
+            0 12px 35px rgba(79, 172, 254, 0.4),
+            0 0 0 1px rgba(240, 147, 251, 0.2),
+            inset 0 1px 0 rgba(0, 242, 254, 0.3) !important;
+        animation: btnSlideIn 0.8s ease-out 0.5s both;
+        font-family: 'Poppins', sans-serif;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        font-size: 15px !important;
+    }
+
+    .login-btn::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(0, 242, 254, 0.4), transparent);
+        transition: left 0.6s ease;
+    }
+
+    .login-btn:hover::before {
+        left: 100%;
+    }
+
+    .login-btn:hover {
+        transform: translateY(-4px) scale(1.02) !important;
+        box-shadow: 
+            0 20px 45px rgba(79, 172, 254, 0.5),
+            0 0 0 1px rgba(240, 147, 251, 0.3) !important;
+        background-position: 100% 0;
+        animation: buttonGlow 0.6s ease;
+    }
+
+    .login-btn:active {
+        transform: translateY(-2px) scale(1.01) !important;
+        box-shadow: 
+            0 12px 35px rgba(79, 172, 254, 0.4) !important;
+    }
+
+    @keyframes btnSlideIn {
+        0% {
+            opacity: 0;
+            transform: translateY(40px) scale(0.9);
+        }
+        100% {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    @keyframes buttonGlow {
+        0%, 100% { filter: brightness(1); }
+        50% { filter: brightness(1.2); }
+    }
+
+    /* Modern Register Text */
+    .register-text {
+        font-size: 16px !important;
+        text-align: center;
+        margin-top: 36px !important;
+        color: rgba(45, 55, 72, 0.8) !important;
+        font-weight: 500 !important;
+        animation: fadeIn 0.8s ease-out 0.6s both;
+        font-family: 'Inter', sans-serif;
+    }
+
+    @keyframes fadeIn {
+        0% { 
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        100% { 
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .register-text a {
+        color: #f093fb !important;
+        text-decoration: none !important;
+        font-weight: 700 !important;
+        position: relative;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        padding: 4px 8px;
+        border-radius: 8px;
+        margin-left: 4px;
+    }
+
+    .register-text a::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 0;
+        height: 100%;
+        background: linear-gradient(135deg, rgba(79, 172, 254, 0.1), rgba(240, 147, 251, 0.1));
+        transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        border-radius: 8px;
+        z-index: -1;
+    }
+
+    .register-text a:hover::after {
+        width: 100%;
+    }
+
+    .register-text a:hover {
+        transform: translateY(-2px);
+        text-shadow: 0 4px 12px rgba(240, 147, 251, 0.4);
+        color: #4facfe !important;
+    }out 0.6s both;
+        font-family: 'Inter', sans-serif;
+    }
+
+    @keyframes fadeIn {
+        0% { 
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        100% { 
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .register-text a {
+        color: #fff !important;
+        text-decoration: none !important;
+        font-weight: 700 !important;
+        position: relative;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        padding: 4px 8px;
+        border-radius: 8px;
+        margin-left: 4px;
+    }
+
+    .register-text a::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 0;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.1);
+        transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        border-radius: 8px;
+        z-index: -1;
+    }
+
+    .register-text a:hover::after {
+        width: 100%;
+    }
+
+    .register-text a:hover {
+        transform: translateY(-2px);
+        text-shadow: 0 4px 12px rgba(255, 255, 255, 0.3);
+    }
+
+    /* Hide Footer on Login */
+    body.login-background footer {
+        display: none;
+    }
+
+    /* Colorful Floating Elements */
+    .floating-element {
+        position: absolute;
+        background: linear-gradient(135deg, rgba(79, 172, 254, 0.2), rgba(240, 147, 251, 0.2));
+        border-radius: 50%;
+        pointer-events: none;
+        animation: floatAnimation 8s ease-in-out infinite;
+        backdrop-filter: blur(10px);
+        border: 2px solid rgba(102, 126, 234, 0.3);
+    }
+
+    .floating-element:nth-child(1) {
+        width: 120px;
+        height: 120px;
+        top: 15%;
+        left: 10%;
+        animation-delay: 0s;
+    }
+
+    .floating-element:nth-child(2) {
+        width: 80px;
+        height: 80px;
+        top: 70%;
+        right: 15%;
+        animation-delay: 3s;
+    }
+
+    .floating-element:nth-child(3) {
+        width: 100px;
+        height: 100px;
+        bottom: 20%;
+        left: 15%;
+        animation-delay: 6s;
+    }
+
+    @keyframes floatAnimation {
+        0%, 100% {
+            transform: translateY(0) rotate(0deg) scale(1);
+            opacity: 0.6;
+        }
+        33% {
+            transform: translateY(-30px) rotate(120deg) scale(1.1);
+            opacity: 0.8;
+        }
+        66% {
+            transform: translateY(15px) rotate(240deg) scale(0.9);
+            opacity: 0.4;
+        }
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .card.login-form-card {
+            width: 95vw;
+            padding: 36px 28px !important;
+            margin: 20px;
+            border-radius: 24px !important;
+        }
+
+        .card.login-form-card h1 {
+            font-size: 32px !important;
+            margin-bottom: 36px !important;
+        }
+
+        .card.login-form-card .form-group input.form-control {
+            height: 54px;
+            font-size: 15px !important;
+            padding: 0 55px 0 20px !important;
+        }
+
+        .login-btn {
+            height: 54px !important;
+            font-size: 14px !important;
+        }
+
+        .floating-element {
+            display: none;
+        }
+    }
+
+    /* Loading State */
+    .login-btn.loading {
+        pointer-events: none;
+        opacity: 0.8;
+        background: linear-gradient(135deg, rgba(79, 172, 254, 0.7) 0%, rgba(240, 147, 251, 0.7) 100%) !important;
+    }
+
+    .login-btn.loading::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 24px;
+        height: 24px;
+        margin: -12px 0 0 -12px;
+        border: 3px solid rgba(45, 55, 72, 0.3);
+        border-top-color: #2d3748;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    /* Focus States for Accessibility */
+    .login-btn:focus-visible {
+        outline: 3px solid rgba(240, 147, 251, 0.6);
+        outline-offset: 2px;
+    }
+
+    .card.login-form-card .form-group input.form-control:focus-visible {
+        outline: none;
+    }
+</style>
+{% endblock %}
+
+{% block body_classes %}login-background{% endblock %}
+
+{% block content %}
+    <!-- Floating Elements -->
+    <div class="floating-element"></div>
+    <div class="floating-element"></div>
+    <div class="floating-element"></div>
+
+    <div class="card login-form-card">
+        <h1>Welcome Back</h1>
+        <form method="post" id="loginForm">
+            {% csrf_token %}
+            <div class="form-group">
+                <input type="text" name="{{ form.username.name }}" id="{{ form.username.id_for_label }}"
+                       class="form-control" placeholder="Enter your username" required autocomplete="off">
+                <i class='bx bxs-user'></i>
+            </div>
+            <div class="form-group">
+                <input type="password" name="{{ form.password.name }}" id="{{ form.password.id_for_label }}"
+                       class="form-control" placeholder="Enter your password" required autocomplete="new-password">
+                <i class='bx bxs-lock-alt'></i>
+            </div>
+            <div class="remember">
+                <label>
+                    <input type="checkbox" name="{{ form.remember_me.name }}" id="{{ form.remember_me.id_for_label }}">
+                    {{ form.remember_me.label }}
+                </label>
+                <a href="{% url 'password_reset' %}">Forgot password?</a>
+            </div>
+            <button type="submit" class="login-btn" id="loginButton">
+                Sign In
+            </button>
+        </form>
+        <p class="register-text">
+            Don't have an account? <a href="{% url 'register' %}">Create account</a>
+        </p>
+    </div>
+
+    <script>
+        // Enhanced form interactions with modern effects
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('loginForm');
+            const button = document.getElementById('loginButton');
+            const inputs = document.querySelectorAll('.form-control');
+
+            // Add loading state to button on form submit
+            form.addEventListener('submit', function() {
+                button.classList.add('loading');
+                button.textContent = '';
+            });
+
+            // Enhanced input focus effects with micro-interactions
+            inputs.forEach((input, index) => {
+                input.addEventListener('focus', function() {
+                    this.parentElement.style.transform = 'translateY(-2px) scale(1.01)';
+                    this.parentElement.style.zIndex = '10';
+                });
+
+                input.addEventListener('blur', function() {
+                    this.parentElement.style.transform = 'translateY(0) scale(1)';
+                    this.parentElement.style.zIndex = '1';
+                });
+
+                // Add typing animation with weight changes
+                input.addEventListener('input', function() {
+                    if (this.value.length > 0) {
+                        this.style.fontWeight = '600';
+                        this.style.letterSpacing = '0.3px';
+                    } else {
+                        this.style.fontWeight = '500';
+                        this.style.letterSpacing = '0px';
+                    }
+                });
+
+                // Add staggered animation on load
+                setTimeout(() => {
+                    input.parentElement.style.opacity = '1';
+                    input.parentElement.style.transform = 'translateX(0) rotateY(0deg)';
+                }, index * 100);
+            });
+
+            // Enhanced keyboard navigation
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && document.activeElement.type !== 'submit') {
+                    const inputs = Array.from(document.querySelectorAll('.form-control'));
+                    const currentIndex = inputs.indexOf(document.activeElement);
+                    if (currentIndex < inputs.length - 1) {
+                        inputs[currentIndex + 1].focus();
+                    } else {
+                        button.focus();
+                    }
+                }
+            });
+
+            // Add subtle parallax effect to floating elements
+            document.addEventListener('mousemove', function(e) {
+                const floatingElements = document.querySelectorAll('.floating-element');
+                const mouseX = e.clientX / window.innerWidth;
+                const mouseY = e.clientY / window.innerHeight;
+                
+                floatingElements.forEach((el, index) => {
+                    const speed = (index + 1) * 0.5;
+                    const x = (mouseX - 0.5) * speed * 20;
+                    const y = (mouseY - 0.5) * speed * 20;
+                    el.style.transform = `translate(${x}px, ${y}px)`;
+                });
+            });
+
+            // Add form validation feedback
+            inputs.forEach(input => {
+                input.addEventListener('invalid', function() {
+                    this.style.borderColor = 'rgba(255, 255, 255, 0.8)';
+                    this.style.boxShadow = '0 0 0 4px rgba(255, 255, 255, 0.2)';
+                });
+
+                input.addEventListener('input', function() {
+                    if (this.validity.valid) {
+                        this.style.borderColor = 'rgba(255, 255, 255, 0.3)';
+                        this.style.boxShadow = 'none';
+                    }
+                });
+            });
+        });
+    </script>
+{% endblock %}

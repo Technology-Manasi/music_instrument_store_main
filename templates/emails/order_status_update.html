@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { width: 80%; margin: 0 auto; padding: 20px; border: 1px solid #ddd; border-radius: 8px; background-color: #f9f9f9; }
+        .header { background-color: #007bff; color: white; padding: 10px 20px; text-align: center; border-radius: 8px 8px 0 0; }
+        .content { padding: 20px; }
+        .footer { text-align: center; font-size: 0.9em; color: #777; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h2>Order Status Update - Music Instrument Store</h2>
+        </div>
+        <div class="content">
+            <p>Dear {{ user.first_name|default:user.username }},</p>
+            <p>We are writing to inform you about an update regarding your order #<strong>{{ order.id }}</strong>.</p>
+            
+            <h3>Current Status: <strong>{{ tracking_update.get_status_display|default:order.status }}</strong></h3>
+            {% if tracking_update %}
+                <p><strong>Date & Time:</strong> {{ tracking_update.timestamp|date:"M d, Y H:i" }}</p>
+                {% if tracking_update.location %}
+                    <p><strong>Location:</strong> {{ tracking_update.location }}</p>
+                {% endif %}
+                {% if tracking_update.notes %}
+                    <p><strong>Notes:</strong> {{ tracking_update.notes }}</p>
+                {% endif %}
+            {% else %}
+                <p>The status of your order has been manually updated.</p>
+            {% endif %}
+
+            <p>You can view the full details and track your order's progress on our website:</p>
+            <p><a href="{{ request.scheme }}://{{ request.META.HTTP_HOST }}{% url 'orders:order_detail' order.id %}">View Order #{{ order.id }} Details</a></p>
+            
+            <p>If you have any questions, please don't hesitate to contact our support team.</p>
+            <p>Thank you for choosing Musical Hub Store!</p>
+        </div>
+        <div class="footer">
+            <p>&copy; 2025 Musical Hub Store. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>

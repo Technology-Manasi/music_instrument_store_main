@@ -1,0 +1,333 @@
+<!-- templates/feedback/feedback_success.html -->
+{% extends 'base.html' %}
+
+{% load static %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block extra_head %}
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<style>
+    /* Root variables for consistent theming */
+    :root {
+        --primary-color: #ec4899; /* Pink-500 */
+        --primary-hover: #db2777; /* Pink-600 */
+        --primary-light: #fce7f3; /* Pink-100 */
+        --primary-lighter: #fdf2f8; /* Pink-50 */
+        --text-primary: #831843; /* Pink-900 */
+        --text-secondary: #be185d; /* Pink-700 */
+        --success-color: #059669; /* Green-600 */
+        --success-light: #d1fae5; /* Green-100 */
+    }
+
+    /* Global body styling */
+    body {
+        background: linear-gradient(135deg, var(--primary-lighter) 0%, #fce4ec 100%);
+        min-height: 100vh;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    /* Success container styling */
+    .success-container {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        max-width: 350px;
+        margin: 0 auto;
+    }
+
+    /* Animations */
+    @keyframes slideInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes bounce {
+        0%, 100% {
+            transform: translateY(0);
+        }
+        50% {
+            transform: translateY(-10px);
+        }
+    }
+
+    @keyframes pulseGlow {
+        0%, 100% {
+            box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.4);
+        }
+        50% {
+            box-shadow: 0 0 0 15px rgba(5, 150, 105, 0);
+        }
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+        to {
+            opacity: 1;
+        }
+    }
+
+    .animate-slide-up {
+        animation: slideInUp 0.6s ease-out forwards;
+    }
+
+    .animate-bounce {
+        animation: bounce 2s ease-in-out infinite;
+    }
+
+    .animate-pulse-glow {
+        animation: pulseGlow 2.5s infinite;
+    }
+
+    .animate-fade-in {
+        animation: fadeIn 0.8s ease-out forwards;
+    }
+
+    /* Success icon styling */
+    .success-icon {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, var(--success-color) 0%, #047857 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 16px;
+        position: relative;
+    }
+
+    .success-icon::before {
+        content: '';
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        background: rgba(5, 150, 105, 0.2);
+        animation: pulseGlow 2.5s infinite;
+    }
+
+    .success-icon i {
+        color: white;
+        font-size: 24px;
+        z-index: 1;
+    }
+
+    /* Button styling */
+    .return-btn {
+        background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-hover) 100%);
+        color: white;
+        font-weight: 600;
+        font-size: 14px;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 8px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 4px 6px rgba(236, 72, 153, 0.25);
+    }
+
+    .return-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(236, 72, 153, 0.4);
+        text-decoration: none;
+        color: white;
+    }
+
+    .return-btn:active {
+        transform: translateY(0);
+    }
+
+    /* Text styling */
+    .success-title {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 12px;
+        line-height: 1.2;
+    }
+
+    .success-message {
+        font-size: 13px;
+        color: var(--text-secondary);
+        line-height: 1.5;
+        margin-bottom: 20px;
+        opacity: 0.9;
+    }
+
+    /* Responsive design */
+    @media (max-width: 640px) {
+        .container {
+            padding: 12px;
+        }
+        
+        .success-container {
+            padding: 20px 16px;
+            max-width: 320px;
+        }
+        
+        .success-icon {
+            width: 50px;
+            height: 50px;
+            margin-bottom: 12px;
+        }
+        
+        .success-icon i {
+            font-size: 20px;
+        }
+        
+        .success-title {
+            font-size: 20px;
+        }
+        
+        .success-message {
+            font-size: 12px;
+        }
+        
+        .return-btn {
+            font-size: 13px;
+            padding: 8px 16px;
+        }
+    }
+
+    /* Additional decorative elements */
+    .confetti {
+        position: absolute;
+        width: 4px;
+        height: 4px;
+        background: var(--primary-color);
+        border-radius: 50%;
+        animation: confetti-fall 3s ease-out infinite;
+    }
+
+    .confetti:nth-child(odd) {
+        background: var(--success-color);
+        animation-delay: 0.5s;
+    }
+
+    .confetti:nth-child(3n) {
+        background: #f59e0b; /* Amber-500 */
+        animation-delay: 1s;
+    }
+
+    @keyframes confetti-fall {
+        0% {
+            transform: translateY(-100vh) rotate(0deg);
+            opacity: 1;
+        }
+        100% {
+            transform: translateY(100vh) rotate(360deg);
+            opacity: 0;
+        }
+    }
+
+    /* Thank you message enhancement */
+    .thank-you-wrapper {
+        position: relative;
+        overflow: hidden;
+    }
+
+    /* Focus states for accessibility */
+    .return-btn:focus-visible {
+        outline: 2px solid var(--primary-color);
+        outline-offset: 2px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-6 max-w-sm">
+    <div class="success-container rounded-xl p-6 animate-slide-up thank-you-wrapper">
+        <!-- Decorative confetti elements -->
+        <div class="confetti" style="left: 10%; animation-delay: 0s;"></div>
+        <div class="confetti" style="left: 30%; animation-delay: 0.3s;"></div>
+        <div class="confetti" style="left: 50%; animation-delay: 0.6s;"></div>
+        <div class="confetti" style="left: 70%; animation-delay: 0.9s;"></div>
+        <div class="confetti" style="left: 90%; animation-delay: 1.2s;"></div>
+        
+        <!-- Success Icon -->
+        <div class="success-icon animate-bounce">
+            <i class="fas fa-check"></i>
+        </div>
+        
+        <!-- Success Message -->
+        <div class="text-center">
+            <h1 class="success-title animate-fade-in" style="animation-delay: 0.2s;">
+                Thank You! 🎉
+            </h1>
+            <p class="success-message animate-fade-in" style="animation-delay: 0.4s;">
+                Your feedback has been successfully submitted. We truly appreciate you taking the time to help us improve!
+            </p>
+            
+            <!-- Action Buttons -->
+            <div class="flex flex-col gap-3 animate-fade-in" style="animation-delay: 0.6s;">
+                <a href="{% url 'home' %}" class="return-btn">
+                    <i class="fas fa-home"></i>
+                    Return to Homepage
+                </a>
+                
+                <!-- Optional: Add another feedback button -->
+                <a href="{% url 'feedback:feedback_form' %}" class="text-pink-600 hover:text-pink-700 text-sm font-medium transition-colors duration-200">
+                    <i class="fas fa-plus-circle mr-1"></i>
+                    Submit Another Feedback
+                </a>
+            </div>
+        </div>
+        
+        <!-- Optional: Add a small note -->
+        <div class="mt-4 p-3 bg-pink-50 rounded-lg border border-pink-200 animate-fade-in" style="animation-delay: 0.8s;">
+            <div class="flex items-start gap-2">
+                <i class="fas fa-info-circle text-pink-500 text-sm mt-0.5"></i>
+                <p class="text-pink-700 text-xs leading-relaxed">
+                    We'll review your feedback and get back to you if needed. Thank you for helping us serve you better!
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Optional: Auto-redirect script -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Optional: Auto-redirect after 10 seconds
+    // setTimeout(() => {
+    //     window.location.href = "{% url 'home' %}";
+    // }, 10000);
+    
+    // Add some interactive elements
+    const successIcon = document.querySelector('.success-icon');
+    let clickCount = 0;
+    
+    successIcon.addEventListener('click', function() {
+        clickCount++;
+        if (clickCount === 3) {
+            // Easter egg: Create more confetti
+            for (let i = 0; i < 10; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.backgroundColor = ['#ec4899', '#059669', '#f59e0b'][Math.floor(Math.random() * 3)];
+                    document.querySelector('.thank-you-wrapper').appendChild(confetti);
+                    
+                    setTimeout(() => confetti.remove(), 3000);
+                }, i * 100);
+            }
+            clickCount = 0;
+        }
+    });
+});
+</script>
+{% endblock %}

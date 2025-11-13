@@ -1,0 +1,1014 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+    {% if category %}{{ category.name }} Instruments{% elif brand %}{{ brand.name }} Instruments{% else %}All Instruments{% endif %} - Musical Hub
+{% endblock %}
+
+{% block content %}
+    <div class="container-fluid px-4 py-5" style="background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%); min-height: 100vh; position: relative;">
+        <!-- Animated background elements -->
+        <div class="bg-animation">
+            <div class="floating-orb orb-1"></div>
+            <div class="floating-orb orb-2"></div>
+            <div class="floating-orb orb-3"></div>
+        </div>
+        
+        <div class="row">
+            {# Enhanced Sidebar for Categories and Brands #}
+            <div class="col-lg-3 col-md-4 mb-4">
+                <div class="glass-card sidebar-card">
+                    <div class="card-header glass-header">
+                        <div class="icon-wrapper">
+                            <i class="fas fa-filter"></i>
+                        </div>
+                        <h4 class="header-title">Product Filters</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="filter-section">
+                            <h5 class="section-title">
+                                <i class="fas fa-list me-2"></i> Categories
+                            </h5>
+                            <div class="filter-group">
+                                <a href="{% url 'products:instrument_list' %}" class="filter-item {% if not category and not brand %}active{% endif %}">
+                                    <div class="filter-content">
+                                        <i class="fas fa-grip-horizontal"></i>
+                                        <span>All Categories</span>
+                                    </div>
+                                    <div class="hover-effect"></div>
+                                </a>
+                                {% for c in categories %}
+                                    <a href="{% url 'products:instrument_list_by_category' c.slug %}" class="filter-item {% if category.slug == c.slug %}active{% endif %}">
+                                        <div class="filter-content">
+                                            <i class="fas fa-folder"></i>
+                                            <span>{{ c.name }}</span>
+                                        </div>
+                                        <div class="hover-effect"></div>
+                                    </a>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="filter-section">
+                            <h5 class="section-title">
+                                <i class="fas fa-copyright me-2"></i> Brands
+                            </h5>
+                            <div class="filter-group">
+                                <a href="{% url 'products:instrument_list' %}" class="filter-item {% if not category and not brand %}active{% endif %}">
+                                    <div class="filter-content">
+                                        <i class="fas fa-tags"></i>
+                                        <span>All Brands</span>
+                                    </div>
+                                    <div class="hover-effect"></div>
+                                </a>
+                                {% for b in brands %}
+                                    <a href="{% url 'products:instrument_list_by_brand' b.slug %}" class="filter-item {% if brand.slug == b.slug %}active{% endif %}">
+                                        <div class="filter-content">
+                                            <i class="fas fa-tag"></i>
+                                            <span>{{ b.name }}</span>
+                                        </div>
+                                        <div class="hover-effect"></div>
+                                    </a>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {# Enhanced Main Content Area #}
+            <div class="col-lg-9 col-md-8">
+                {# Header Section #}
+                <div class="header-section">
+                    <div class="header-icon">
+                        {% if category %}
+                            <i class="fas fa-{{ category.icon_class|default:'music' }}"></i>
+                        {% elif brand %}
+                            <i class="fas fa-building"></i>
+                        {% else %}
+                            <i class="fas fa-guitar"></i>
+                        {% endif %}
+                    </div>
+                    <h1 class="main-title">
+                        {% if category %}
+                            {{ category.name }} Instruments
+                        {% elif brand %}
+                            {{ brand.name }} Instruments
+                        {% else %}
+                            All Instruments
+                        {% endif %}
+                    </h1>
+                    <div class="title-underline"></div>
+                </div>
+
+                <!-- Products Grid -->
+<div class="products-grid">
+    {% for instrument in instruments %}
+        <div class="product-card">
+            <div class="product-image-container">
+                <a href="{{ instrument.get_absolute_url }}">
+                    {% if instrument.image %}
+                        <img src="{{ instrument.image.url }}" class="product-image" alt="{{ instrument.name }}">
+                    {% else %}
+                        <img src="{% static 'images/placeholder.png' %}" class="product-image" alt="No image">
+                    {% endif %}
+                </a>
+                <div class="product-overlay">
+                    <div class="overlay-content">
+                        <!-- ✅ View Details button kept -->
+                        <a href="{{ instrument.get_absolute_url }}" class="view-details-link">
+                            <i class="fas fa-eye"></i>
+                            <span>View Details</span>
+                        </a>
+                    </div>
+                </div>
+                <div class="product-badge">New</div>
+            </div>
+            
+            <div class="product-content">
+                <div class="product-header">
+                    <h5 class="product-title">
+                        <a href="{{ instrument.get_absolute_url }}">{{ instrument.name }}</a>
+                    </h5>
+                    <p class="product-meta">
+                        {{ instrument.brand.name }} • {{ instrument.category.name }}
+                    </p>
+                </div>
+                
+                <div class="product-price">
+                    <span class="currency">₹</span>{{ instrument.price }}
+                </div>
+
+                <div class="product-actions">
+                    {% if instrument.stock > 0 %}
+                        <div class="stock-badge in-stock">
+                            <i class="fas fa-check-circle"></i>
+                            <span>In Stock ({{ instrument.stock }})</span>
+                        </div>
+
+                        <!-- ✅ FIXED: Add to Cart is now its own form, no redirect to details -->
+                        <form action="{% url 'cart:add_to_cart' instrument.id %}" method="post" class="add-to-cart-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="quantity" value="1">
+                            <input type="hidden" name="override" value="False">
+                            <button type="submit" class="add-to-cart-btn">
+                                <span class="btn-text">Add to Cart</span>
+                                <i class="fas fa-cart-plus"></i>
+                            </button>
+                        </form>
+                    {% else %}
+                        <div class="stock-badge out-of-stock">
+                            <i class="fas fa-times-circle"></i>
+                            <span>Out of Stock</span>
+                        </div>
+                        <button class="add-to-cart-btn disabled" disabled>
+                            <span class="btn-text">Out of Stock</span>
+                            <i class="fas fa-ban"></i>
+                        </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="empty-state">
+            <div class="empty-icon">
+                <i class="fas fa-search"></i>
+            </div>
+            <h3>No instruments found!</h3>
+            <p>It looks like there are no instruments matching your criteria.</p>
+            <a href="{% url 'products:instrument_list' %}" class="cta-button">
+                <span>Browse All Instruments</span>
+                <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    {% endfor %}
+</div>
+                {# Enhanced Pagination #}
+                {% if instruments.has_other_pages %}
+                <div class="pagination-wrapper">
+                    <nav class="pagination-nav">
+                        {% if instruments.has_previous %}
+                            <a href="?page={{ instruments.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}" class="pagination-btn prev">
+                                <i class="fas fa-chevron-left"></i>
+                                <span>Previous</span>
+                            </a>
+                        {% endif %}
+
+                        <div class="page-numbers">
+                            {% for i in instruments.paginator.page_range %}
+                                {% if instruments.number == i %}
+                                    <span class="pagination-btn active">{{ i }}</span>
+                                {% else %}
+                                    <a href="?page={{ i }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}" class="pagination-btn">{{ i }}</a>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+
+                        {% if instruments.has_next %}
+                            <a href="?page={{ instruments.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}" class="pagination-btn next">
+                                <span>Next</span>
+                                <i class="fas fa-chevron-right"></i>
+                            </a>
+                        {% endif %}
+                    </nav>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_head %}
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --accent-gradient: linear-gradient(135deg, #ff6b6b 0%, #ffa726 100%);
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.8);
+            --text-muted: rgba(255, 255, 255, 0.6);
+            --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.1);
+            --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.2);
+            --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.3);
+            --border-radius: 20px;
+            --transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Background Animation */
+        .bg-animation {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .floating-orb {
+            position: absolute;
+            border-radius: 50%;
+            background: linear-gradient(45deg, rgba(102, 126, 234, 0.3), rgba(118, 75, 162, 0.3));
+            filter: blur(40px);
+            animation: float 20s infinite ease-in-out;
+        }
+
+        .orb-1 {
+            width: 200px;
+            height: 200px;
+            top: 10%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .orb-2 {
+            width: 150px;
+            height: 150px;
+            top: 60%;
+            right: 10%;
+            animation-delay: -7s;
+        }
+
+        .orb-3 {
+            width: 100px;
+            height: 100px;
+            bottom: 10%;
+            left: 60%;
+            animation-delay: -14s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            33% { transform: translateY(-30px) rotate(120deg); }
+            66% { transform: translateY(15px) rotate(240deg); }
+        }
+
+        /* Glass Morphism Cards */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-md);
+            position: relative;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            z-index: 1;
+        }
+
+        .glass-header {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.2), rgba(118, 75, 162, 0.2));
+            border: none;
+            border-radius: var(--border-radius) var(--border-radius) 0 0;
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            animation: rotate 10s linear infinite;
+            z-index: 0;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .icon-wrapper {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.1));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 1.8rem;
+            color: var(--text-primary);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            position: relative;
+            z-index: 1;
+        }
+
+        .header-title {
+            color: var(--text-primary);
+            font-weight: 700;
+            font-size: 1.3rem;
+            margin: 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Filter Sections */
+        .filter-section {
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .section-title i {
+            color: #667eea;
+            margin-right: 0.5rem;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .filter-item {
+            position: relative;
+            display: block;
+            border-radius: 12px;
+            text-decoration: none;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .filter-content {
+            display: flex;
+            align-items: center;
+            padding: 1rem 1.2rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            position: relative;
+            z-index: 2;
+            transition: var(--transition);
+        }
+
+        .filter-content i {
+            width: 18px;
+            margin-right: 0.8rem;
+            color: inherit;
+        }
+
+        .hover-effect {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.15), rgba(118, 75, 162, 0.15));
+            opacity: 0;
+            transition: var(--transition);
+            z-index: 1;
+        }
+
+        .filter-item:hover .hover-effect {
+            opacity: 1;
+        }
+
+        .filter-item:hover .filter-content {
+            color: var(--text-primary);
+            transform: translateX(5px);
+        }
+
+        .filter-item.active {
+            background: var(--primary-gradient);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .filter-item.active .filter-content {
+            color: var(--text-primary);
+        }
+
+        /* Header Section */
+        .header-section {
+            text-align: center;
+            margin-bottom: 3rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header-icon {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.05));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 2rem;
+            font-size: 2.5rem;
+            color: var(--text-primary);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: var(--shadow-md);
+        }
+
+        .main-title {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #ffffff, #e0e7ff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .title-underline {
+            width: 100px;
+            height: 4px;
+            background: var(--primary-gradient);
+            margin: 0 auto;
+            border-radius: 2px;
+            box-shadow: 0 4px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        /* Products Grid */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 2rem;            
+            margin-bottom: 3rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .product-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            transition: var(--transition);
+            position: relative;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .product-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s ease;
+            z-index: 1;
+        }
+
+        .product-card:hover::before {
+            left: 100%;
+        }
+
+        .product-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: var(--shadow-lg);
+            border-color: rgba(102, 126, 234, 0.3);
+        }
+
+        .product-image-container {
+            position: relative;
+            height: 250px;
+            overflow: hidden;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: var(--transition);
+        }
+
+        .product-card:hover .product-image {
+            transform: scale(1.1);
+        }
+
+        .product-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.7), rgba(102, 126, 234, 0.3));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: var(--transition);
+            backdrop-filter: blur(5px);
+        }
+
+        .product-card:hover .product-overlay {
+            opacity: 1;
+        }
+
+        .overlay-content {
+            text-align: center;
+            color: var(--text-primary);
+            transform: translateY(20px);
+            transition: var(--transition);
+        }
+
+        .product-card:hover .overlay-content {
+            transform: translateY(0);
+        }
+
+        .overlay-content i {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .overlay-content span {
+            display: block;
+            font-weight: 600;
+        }
+
+        .product-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: var(--accent-gradient);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            z-index: 2;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .product-content {
+            padding: 1.5rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .product-title a {
+            color: var(--text-primary);
+            font-weight: 700;
+            font-size: 1.2rem;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .product-title a:hover {
+            background: var(--primary-gradient);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .product-meta {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin: 0.5rem 0 1rem 0;
+        }
+
+        .product-price {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: baseline;
+        }
+
+        .currency {
+            font-size: 1.2rem;
+            margin-right: 0.2rem;
+            color: var(--text-secondary);
+        }
+
+        .stock-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            gap: 0.5rem;
+        }
+
+        .stock-badge.in-stock {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .stock-badge.out-of-stock {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+        }
+
+        .add-to-cart-btn {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            border: none;
+            border-radius: 12px;
+            background: var(--primary-gradient);
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .add-to-cart-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .add-to-cart-btn:hover::before {
+            left: 100%;
+        }
+
+        .add-to-cart-btn:hover:not(.disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 35px rgba(102, 126, 234, 0.4);
+        }
+
+        .add-to-cart-btn.disabled {
+            background: linear-gradient(135deg, #6b7280, #4b5563);
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* Empty State */
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 4rem 2rem;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-md);
+        }
+
+        .empty-icon {
+            width: 100px;
+            height: 100px;
+            background: var(--primary-gradient);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 2rem;
+            font-size: 2.5rem;
+            color: white;
+            box-shadow: var(--shadow-md);
+        }
+
+        .empty-state h3 {
+            color: var(--text-primary);
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+        }
+
+        .cta-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 1rem 2rem;
+            background: var(--primary-gradient);
+            color: white;
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: var(--transition);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+            color: white;
+        }
+
+        /* Pagination */
+        .pagination-wrapper {
+            display: flex;
+            justify-content: center;
+            margin-top: 3rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .pagination-nav {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius);
+            padding: 1rem 2rem;
+            box-shadow: var(--shadow-md);
+        }
+
+        .page-numbers {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .pagination-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.8rem 1.2rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition);
+            min-width: 50px;
+            justify-content: center;
+        }
+
+        .pagination-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: var(--text-primary);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .pagination-btn.active {
+            background: var(--primary-gradient);
+            color: white;
+            border-color: rgba(102, 126, 234, 0.5);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container-fluid {
+                padding: 1rem;
+            }
+            
+            .products-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+            
+            .main-title {
+                font-size: 2rem;
+            }
+            
+            .pagination-nav {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .page-numbers {
+                justify-content: center;
+            }
+            
+            .floating-orb {
+                display: none;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .product-content {
+                padding: 1rem;
+            }
+            
+            .header-icon {
+                width: 70px;
+                height: 70px;
+                font-size: 1.8rem;
+            }
+        }
+
+        /* Enhanced Animations */
+        .product-card {
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .filter-item {
+            animation: slideInLeft 0.4s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Staggered Animation Delays */
+        .product-card:nth-child(1) { animation-delay: 0.1s; }
+        .product-card:nth-child(2) { animation-delay: 0.2s; }
+        .product-card:nth-child(3) { animation-delay: 0.3s; }
+        .product-card:nth-child(4) { animation-delay: 0.4s; }
+        .product-card:nth-child(5) { animation-delay: 0.5s; }
+        .product-card:nth-child(6) { animation-delay: 0.6s; }
+
+        .filter-item:nth-child(1) { animation-delay: 0.1s; }
+        .filter-item:nth-child(2) { animation-delay: 0.15s; }
+        .filter-item:nth-child(3) { animation-delay: 0.2s; }
+        .filter-item:nth-child(4) { animation-delay: 0.25s; }
+        .filter-item:nth-child(5) { animation-delay: 0.3s; }
+
+        /* Scroll Animations */
+        @media (prefers-reduced-motion: no-preference) {
+            .product-card {
+                opacity: 0;
+                animation: fadeInUp 0.8s ease-out forwards;
+            }
+            
+            .glass-card {
+                opacity: 0;
+                animation: slideInLeft 0.6s ease-out 0.2s forwards;
+            }
+            
+            .header-section {
+                opacity: 0;
+                animation: fadeInUp 0.6s ease-out 0.1s forwards;
+            }
+        }
+
+        /* Reduced motion support */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+            
+            .floating-orb {
+                animation: none;
+            }
+        }
+
+        /* Dark mode enhancements */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --glass-bg: rgba(255, 255, 255, 0.05);
+                --glass-border: rgba(255, 255, 255, 0.1);
+                --text-primary: #ffffff;
+                --text-secondary: rgba(255, 255, 255, 0.9);
+                --text-muted: rgba(255, 255, 255, 0.7);
+            }
+        }
+
+        /* Focus states for accessibility */
+        .filter-item:focus,
+        .add-to-cart-btn:focus,
+        .pagination-btn:focus,
+        .cta-button:focus {
+            outline: 2px solid #667eea;
+            outline-offset: 2px;
+        }
+
+        /* High contrast mode support */
+        @media (prefers-contrast: high) {
+            .glass-card {
+                background: rgba(0, 0, 0, 0.8);
+                border: 2px solid #ffffff;
+            }
+            
+            .filter-item.active {
+                background: #ffffff;
+                color: #000000;
+            }
+        }
+
+        /* Loading skeleton animation */
+        .skeleton {
+            background: linear-gradient(90deg, rgba(255,255,255,0.1) 25%, rgba(255,255,255,0.2) 50%, rgba(255,255,255,0.1) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        /* Print styles */
+        @media print {
+            .bg-animation,
+            .floating-orb,
+            .product-overlay,
+            .add-to-cart-btn {
+                display: none !important;
+            }
+            
+            .glass-card,
+            .product-card {
+                background: white !important;
+                color: black !important;
+                box-shadow: none !important;
+                border: 1px solid #ccc !important;
+            }
+        }
+    </style>
+{% endblock %}

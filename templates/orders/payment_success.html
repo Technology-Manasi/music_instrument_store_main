@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Payment Successful!{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="alert alert-success text-center mt-5" role="alert">
+      <h4 class="alert-heading"><i class="fas fa-check-circle me-2"></i>Payment Successful!</h4>
+      <p class="lead">Thank you for your purchase!</p>
+      <p>Your order <strong>#{{ order.id }}</strong> has been successfully placed and payment received.</p>
+      <p>Total amount paid: <strong>₹{{ order.total_amount|floatformat:2 }}</strong></p>
+      <hr>
+      <p>You will receive an email confirmation shortly with your order details.</p>
+      <p class="mb-0">
+        <a href="{% url 'orders:order_detail' order.id %}" class="btn btn-primary me-2">View Order Details</a>
+        <a href="{% url 'products:instrument_list' %}" class="btn btn-secondary">Continue Shopping</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+  {# You can add specific JavaScript for this page here if needed. #}
+{% endblock %}

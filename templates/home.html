@@ -1,0 +1,623 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Welcome to Music Instrument Store{% endblock %}
+
+{% block content %}
+<style>
+    /* Custom CSS for enhanced styling */
+    .carousel-item img {
+        filter: brightness(0.8);
+        transition: filter 0.3s ease;
+    }
+    
+    .carousel-item:hover img {
+        filter: brightness(1);
+    }
+    
+    .carousel-caption {
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .hero-section {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 500px;
+        display: flex;
+        align-items: center;
+    }
+    
+    .hero-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.3) 100%);
+    }
+    
+    .hero-content {
+        position: relative;
+        z-index: 2;
+        text-align: center;
+    }
+    
+    .btn-hero {
+        background: linear-gradient(45deg, #ff6b6b, #feca57);
+        border: none;
+        padding: 15px 35px;
+        font-size: 1.2rem;
+        font-weight: bold;
+        color: white;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        border-radius: 50px;
+        box-shadow: 0 8px 25px rgba(255, 107, 107, 0.3);
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+    }
+    
+    .btn-hero:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 35px rgba(255, 107, 107, 0.4);
+        color: white;
+    }
+    
+    .feature-box {
+        transition: all 0.3s ease;
+        border: none;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .feature-box::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+        transition: left 0.5s;
+    }
+    
+    .feature-box:hover::before {
+        left: 100%;
+    }
+    
+    .feature-box:hover {
+        transform: translateY(-10px) scale(1.02);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    }
+    
+    .feature-box.bg-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    }
+    
+    .feature-box.bg-success {
+        background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%) !important;
+    }
+    
+    .feature-box.bg-info {
+        background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%) !important;
+        color: #333 !important;
+    }
+    
+    .category-card, .brand-card {
+        border: none;
+        border-radius: 15px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        background: white;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        overflow: hidden;
+        position: relative;
+    }
+    
+    .category-card::before, .brand-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+    
+    .category-card:hover::before, .brand-card:hover::before {
+        opacity: 1;
+    }
+    
+    .category-card:hover, .brand-card:hover {
+        transform: translateY(-8px) rotate(1deg);
+        box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+    }
+    
+    .category-icon, .brand-logo {
+        transition: all 0.3s ease;
+        max-height: 80px;
+        object-fit: contain;
+    }
+    
+    .category-card:hover .category-icon,
+    .brand-card:hover .brand-logo {
+        transform: scale(1.1) rotate(-1deg);
+    }
+    
+    .section-title {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        font-weight: 800;
+        letter-spacing: -1px;
+        position: relative;
+    }
+    
+    .section-title::after {
+        content: '';
+        position: absolute;
+        bottom: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 80px;
+        height: 4px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border-radius: 2px;
+    }
+    
+    .about-section {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        border-radius: 20px;
+        padding: 60px 40px;
+        margin: 40px 0;
+    }
+    
+    .about-image {
+        border-radius: 20px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        transition: transform 0.3s ease;
+    }
+    
+    .about-image:hover {
+        transform: scale(1.05);
+    }
+    
+    .divider {
+        border: none;
+        height: 3px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border-radius: 2px;
+        margin: 60px auto;
+        width: 100px;
+    }
+    
+    .animate-on-scroll {
+        opacity: 0;
+        transform: translateY(30px);
+        transition: all 0.6s ease;
+    }
+    
+    .animate-on-scroll.in-view {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    
+    @keyframes float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+    }
+    
+    .floating {
+        animation: float 3s ease-in-out infinite;
+    }
+    
+    .text-gradient {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    
+    /* Responsive improvements */
+    @media (max-width: 768px) {
+        .hero-section {
+            min-height: 400px;
+        }
+        
+        .btn-hero {
+            padding: 12px 25px;
+            font-size: 1rem;
+        }
+        
+        .feature-box {
+            margin-bottom: 20px;
+        }
+        
+        .about-section {
+            padding: 40px 20px;
+        }
+    }
+</style>
+
+<!-- Enhanced Carousel -->
+<div id="instrumentCarousel" class="carousel slide mb-5" data-bs-ride="carousel">
+    <div class="carousel-indicators">
+        <button type="button" data-bs-target="#instrumentCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+        <button type="button" data-bs-target="#instrumentCarousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
+        <button type="button" data-bs-target="#instrumentCarousel" data-bs-slide-to="2" aria-label="Slide 3"></button>
+    </div>
+    <div class="carousel-inner">
+        <div class="carousel-item active">
+            <img src="{% static 'images/instrument1.jpg' %}" class="d-block w-100 img-fluid" alt="Acoustic Guitar" style="max-height: 500px; object-fit: cover;">
+            <div class="carousel-caption d-none d-md-block rounded-3 p-4">
+                <h5 class="fw-bold fs-3">Discover Your Sound</h5>
+                <p class="fs-5">Explore a world of musical possibilities.</p>
+            </div>
+        </div>
+        <div class="carousel-item">
+            <img src="{% static 'images/instrument2.jpg' %}" class="d-block w-100 img-fluid" alt="Piano Keyboard" style="max-height: 500px; object-fit: cover;">
+            <div class="carousel-caption d-none d-md-block rounded-3 p-4">
+                <h5 class="fw-bold fs-3">Keys to Creativity</h5>
+                <p class="fs-5">Pianos, keyboards, and synthesizers for every artist.</p>
+            </div>
+        </div>
+        <div class="carousel-item">
+            <img src="{% static 'images/instrument3.jpg' %}" class="d-block w-100 img-fluid" alt="Drum Set" style="max-height: 500px; object-fit: cover;">
+            <div class="carousel-caption d-none d-md-block rounded-3 p-4">
+                <h5 class="fw-bold fs-3">Feel the Rhythm</h5>
+                <p class="fs-5">Percussion instruments to elevate your beat.</p>
+            </div>
+        </div>
+    </div>
+    <button class="carousel-control-prev" type="button" data-bs-target="#instrumentCarousel" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Previous</span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#instrumentCarousel" data-bs-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Next</span>
+    </button>
+</div>
+
+<!-- Enhanced Hero Section -->
+<div class="hero-section rounded-4 mb-5"
+     style="background-image: url('{% static 'images/hero_background.jpg' %}');
+            background-size: cover;
+            background-position: center;">
+    <div class="hero-overlay"></div>
+    <div class="container hero-content">
+        <div class="animate-on-scroll">
+            <h1 class="display-4 fw-bold mb-4 floating">Unleash Your Inner Musician! 🎸🎹🥁</h1>
+            <p class="fs-4 mb-5 opacity-90" style="max-width: 800px; margin: 0 auto;">
+                Explore a wide range of musical instruments, from guitars and pianos to drums and wind instruments. Find your perfect sound today.
+            </p>
+            <a class="btn-hero" href="{% url 'products:instrument_list' %}" role="button">
+                Shop Now! <i class="fas fa-arrow-right ms-2"></i>
+            </a>
+        </div>
+    </div>
+</div>
+
+<hr class="divider">
+
+<!-- Enhanced About Section -->
+<div class="about-section animate-on-scroll">
+    <div class="row align-items-center">
+        <div class="col-md-7 order-md-2">
+            <h2 class="section-title display-6 mb-4">About <span class="text-muted">Musical Hub</span></h2>
+            <p class="lead mb-4">At Musical Hub, we are passionate about music and dedicated to providing musicians of all levels with high-quality instruments and accessories. From beginners to seasoned professionals, our extensive collection caters to every genre and budget.</p>
+            <p class="lead">Our journey began with a simple goal: to make the joy of music accessible to everyone. We carefully curate our inventory, partnering with renowned brands and skilled artisans to ensure every instrument meets our standards of excellence. Come and experience the difference!</p>
+        </div>
+        <div class="col-md-5 order-md-1 text-center">
+            <img class="about-image img-fluid" src="{% static 'images/about_us_image.jpg' %}" alt="About Us" style="max-width: 350px;">
+        </div>
+    </div>
+</div>
+
+<hr class="divider">
+
+<!-- Enhanced Features Section -->
+<div class="animate-on-scroll">
+    <h2 class="section-title text-center display-6 mb-3">Why Choose Musical Hub?</h2>
+    <p class="lead text-center mb-5 text-muted">Experience the difference with our commitment to quality, support, and service.</p>
+
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="feature-box h-100 p-5 bg-primary text-white rounded-4 shadow-lg">
+                <i class="fas fa-gem fa-3x mb-3 floating"></i>
+                <h3 class="fw-bold mb-3">Quality Instruments</h3>
+                <p class="mb-4">We source only the best quality instruments from renowned brands worldwide, ensuring superior sound and durability.</p>
+                <img src="{% static 'images/guitar.png' %}" alt="Guitar" class="img-fluid rounded-3" style="max-height: 120px; object-fit: cover;">
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="feature-box h-100 p-5 bg-success text-white rounded-4 shadow-lg">
+                <i class="fas fa-headset fa-3x mb-3 floating" style="animation-delay: 0.5s;"></i>
+                <h3 class="fw-bold mb-3">Expert Support</h3>
+                <p class="mb-4">Our team of passionate musicians and experts are here to help you choose the right instrument and guide your musical journey.</p>
+                <img src="{% static 'images/piano.jpg' %}" alt="Piano" class="img-fluid rounded-3" style="max-height: 120px; object-fit: cover;">
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="feature-box h-100 p-5 bg-info text-dark rounded-4 shadow-lg">
+                <i class="fas fa-truck-fast fa-3x mb-3 floating" style="animation-delay: 1s;"></i>
+                <h3 class="fw-bold mb-3">Fast & Secure Delivery</h3>
+                <p class="mb-4">Get your instruments delivered quickly and safely right to your doorstep, with reliable shipping partners.</p>
+                <img src="{% static 'images/delivary.jpg' %}" alt="Delivery" class="img-fluid rounded-3" style="max-height: 120px; object-fit: cover;">
+            </div>
+        </div>
+    </div>
+</div>
+
+<hr class="divider">
+
+<!-- Enhanced Categories Section -->
+<div class="container animate-on-scroll">
+    <h2 class="section-title text-center display-6 mb-5">Popular Categories</h2>
+    <div class="row justify-content-center g-4">
+        <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-6">
+            <a href="{% url 'products:instrument_list_by_category' category_slug='string' %}" class="category-card card h-100 text-decoration-none">
+                <div class="card-body p-4 text-center">
+                    <img src="{% static 'images/guitar.png' %}" class="category-icon mb-3" alt="String">
+                    <p class="card-text fw-bold text-dark mb-0">String</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-6">
+            <a href="{% url 'products:instrument_list_by_category' category_slug='percussion' %}" class="category-card card h-100 text-decoration-none">
+                <div class="card-body p-4 text-center">
+                    <img src="{% static 'images/percussion.jpeg' %}" class="category-icon mb-3" alt="Percussion">
+                    <p class="card-text fw-bold text-dark mb-0">Percussion</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-6">
+            <a href="{% url 'products:instrument_list_by_category' category_slug='keyboard' %}" class="category-card card h-100 text-decoration-none">
+                <div class="card-body p-4 text-center">
+                    <img src="{% static 'images/keyboard.jpeg' %}" class="category-icon mb-3" alt="Keyboard">
+                    <p class="card-text fw-bold text-dark mb-0">Keyboard</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-6">
+            <a href="{% url 'products:instrument_list_by_category' category_slug='wind' %}" class="category-card card h-100 text-decoration-none">
+                <div class="card-body p-4 text-center">
+                    <img src="{% static 'images/wind.jpeg' %}" class="category-icon mb-3" alt="Wind">
+                    <p class="card-text fw-bold text-dark mb-0">Wind</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-6">
+            <a href="{% url 'products:instrument_list_by_category' category_slug='electronic' %}" class="category-card card h-100 text-decoration-none">
+                <div class="card-body p-4 text-center">
+                    <img src="{% static 'images/electronic.jpeg' %}" class="category-icon mb-3" alt="Electronic">
+                    <p class="card-text fw-bold text-dark mb-0">Electronic</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-6">
+            <a href="{% url 'products:instrument_list_by_category' category_slug='folk' %}" class="category-card card h-100 text-decoration-none">
+                <div class="card-body p-4 text-center">
+                    <img src="{% static 'images/folk.jpeg' %}" class="category-icon mb-3" alt="Folk">
+                    <p class="card-text fw-bold text-dark mb-0">Folk</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-6">
+            <a href="{% url 'products:instrument_list_by_category' category_slug='accessories' %}" class="category-card card h-100 text-decoration-none">
+                <div class="card-body p-4 text-center">
+                    <img src="{% static 'images/access.jpeg' %}" class="category-icon mb-3" alt="Accessories">
+                    <p class="card-text fw-bold text-dark mb-0">Accessories</p>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>
+
+<hr class="divider">
+
+<!-- Enhanced Brands Section -->
+<div class="container animate-on-scroll">
+    <h2 class="section-title text-center display-6 mb-5">Shop by Brand</h2>
+    <div class="row justify-content-center g-4">
+        <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-6">
+            <a href="{% url 'products:instrument_list_by_brand' brand_slug='fender' %}" class="brand-card card h-100 text-decoration-none">
+                <div class="card-body p-4 text-center">
+                    <img src="{% static 'images/fender.png' %}" class="brand-logo mb-3" alt="Fender">
+                    <p class="card-text fw-bold text-dark mb-0">Fender</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-6">
+            <a href="{% url 'products:instrument_list_by_brand' brand_slug='gibson' %}" class="brand-card card h-100 text-decoration-none">
+                <div class="card-body p-4 text-center">
+                    <img src="{% static 'images/gibson.png' %}" class="brand-logo mb-3" alt="Gibson">
+                    <p class="card-text fw-bold text-dark mb-0">Gibson</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-6">
+            <a href="{% url 'products:instrument_list_by_brand' brand_slug='yamaha' %}" class="brand-card card h-100 text-decoration-none">
+                <div class="card-body p-4 text-center">
+                    <img src="{% static 'images/yamaha.png' %}" class="brand-logo mb-3" alt="Yamaha">
+                    <p class="card-text fw-bold text-dark mb-0">Yamaha</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-6">
+            <a href="{% url 'products:instrument_list_by_brand' brand_slug='roland' %}" class="brand-card card h-100 text-decoration-none">
+                <div class="card-body p-4 text-center">
+                    <img src="{% static 'images/roland.png' %}" class="brand-logo mb-3" alt="Roland">
+                    <p class="card-text fw-bold text-dark mb-0">Roland</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-6">
+            <a href="{% url 'products:instrument_list_by_brand' brand_slug='casio' %}" class="brand-card card h-100 text-decoration-none">
+                <div class="card-body p-4 text-center">
+                    <img src="{% static 'images/casio.png' %}" class="brand-logo mb-3" alt="Casio">
+                    <p class="card-text fw-bold text-dark mb-0">Casio</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-6">
+            <a href="{% url 'products:instrument_list_by_brand' brand_slug='zildjian' %}" class="brand-card card h-100 text-decoration-none">
+                <div class="card-body p-4 text-center">
+                    <img src="{% static 'images/zildjian.png' %}" class="brand-logo mb-3" alt="Zildjian">
+                    <p class="card-text fw-bold text-dark mb-0">Zildjian</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-6">
+            <a href="{% url 'products:instrument_list_by_brand' brand_slug='selmer' %}" class="brand-card card h-100 text-decoration-none">
+                <div class="card-body p-4 text-center">
+                    <img src="{% static 'images/selmer.png' %}" class="brand-logo mb-3" alt="Selmer">
+                    <p class="card-text fw-bold text-dark mb-0">Selmer</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-6">
+            <a href="{% url 'products:instrument_list_by_brand' brand_slug='jupiter' %}" class="brand-card card h-100 text-decoration-none">
+                <div class="card-body p-4 text-center">
+                    <img src="{% static 'images/jupiter.png' %}" class="brand-logo mb-3" alt="Jupiter">
+                    <p class="card-text fw-bold text-dark mb-0">Jupiter</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-6">
+            <a href="{% url 'products:instrument_list_by_brand' brand_slug='ibanez' %}" class="brand-card card h-100 text-decoration-none">
+                <div class="card-body p-4 text-center">
+                    <img src="{% static 'images/ibanez.png' %}" class="brand-logo mb-3" alt="Ibanez">
+                    <p class="card-text fw-bold text-dark mb-0">Ibanez</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-6">
+            <a href="{% url 'products:instrument_list_by_brand' brand_slug='akai' %}" class="brand-card card h-100 text-decoration-none">
+                <div class="card-body p-4 text-center">
+                    <img src="{% static 'images/akai.png' %}" class="brand-logo mb-3" alt="Akai">
+                    <p class="card-text fw-bold text-dark mb-0">Akai</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-6">
+            <a href="{% url 'products:instrument_list_by_brand' brand_slug='novation' %}" class="brand-card card h-100 text-decoration-none">
+                <div class="card-body p-4 text-center">
+                    <img src="{% static 'images/novation.png' %}" class="brand-logo mb-3" alt="Novation">
+                    <p class="card-text fw-bold text-dark mb-0">Novation</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-6">
+            <a href="{% url 'products:instrument_list_by_brand' brand_slug='paloma' %}" class="brand-card card h-100 text-decoration-none">
+                <div class="card-body p-4 text-center">
+                    <img src="{% static 'images/paloma.png' %}" class="brand-logo mb-3" alt="Paloma">
+                    <p class="card-text fw-bold text-dark mb-0">Paloma</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-6">
+            <a href="{% url 'products:instrument_list_by_brand' brand_slug='calcutta-musical-depot' %}" class="brand-card card h-100 text-decoration-none">
+                <div class="card-body p-4 text-center">
+                    <img src="{% static 'images/cal.png' %}" class="brand-logo mb-3" alt="Calcutta Musical Depot">
+                    <p class="card-text fw-bold text-dark mb-0 small">Calcutta Musical Depot</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-6">
+            <a href="{% url 'products:instrument_list_by_brand' brand_slug='radha-krishna-sharma' %}" class="brand-card card h-100 text-decoration-none">
+                <div class="card-body p-4 text-center">
+                    <img src="{% static 'images/radha.png' %}" class="brand-logo mb-3" alt="Radha Krishna Sharma">
+                    <p class="card-text fw-bold text-dark mb-0 small">Radha Krishna Sharma</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-6">
+            <a href="{% url 'products:instrument_list_by_brand' brand_slug='maharaja-musicals' %}" class="brand-card card h-100 text-decoration-none">
+                <div class="card-body p-4 text-center">
+                    <img src="{% static 'images/mah.png' %}" class="brand-logo mb-3" alt="Maharaja Musicals">
+                    <p class="card-text fw-bold text-dark mb-0 small">Maharaja Musicals</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-6">
+            <a href="{% url 'products:instrument_list_by_brand' brand_slug='prs' %}" class="brand-card card h-100 text-decoration-none">
+                <div class="card-body p-4 text-center">
+                    <img src="{% static 'images/prs.png' %}" class="brand-logo mb-3" alt="PRS">
+                    <p class="card-text fw-bold text-dark mb-0">PRS</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-6">
+            <a href="{% url 'products:instrument_list_by_brand' brand_slug='shure' %}" class="brand-card card h-100 text-decoration-none">
+                <div class="card-body p-4 text-center">
+                    <img src="{% static 'images/shure.png' %}" class="brand-logo mb-3" alt="Shure">
+                    <p class="card-text fw-bold text-dark mb-0">Shure</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-6">
+            <a href="{% url 'products:instrument_list_by_brand' brand_slug='sennheiser' %}" class="brand-card card h-100 text-decoration-none">
+                <div class="card-body p-4 text-center">
+                    <img src="{% static 'images/sen.png' %}" class="brand-logo mb-3" alt="Sennheiser">
+                    <p class="card-text fw-bold text-dark mb-0">Sennheiser</p>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+// Enhanced scroll animations
+document.addEventListener('DOMContentLoaded', function() {
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('in-view');
+            }
+        });
+    }, observerOptions);
+
+    document.querySelectorAll('.animate-on-scroll').forEach(function(el) {
+        observer.observe(el);
+    });
+
+    // Enhanced carousel auto-play with pause on hover
+    const carousel = document.querySelector('#instrumentCarousel');
+    if (carousel) {
+        carousel.addEventListener('mouseenter', function() {
+            bootstrap.Carousel.getInstance(carousel).pause();
+        });
+        
+        carousel.addEventListener('mouseleave', function() {
+            bootstrap.Carousel.getInstance(carousel).cycle();
+        });
+    }
+
+    // Add smooth scrolling for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(function(anchor) {
+        anchor.addEventListener('click', function(e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                target.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+        });
+    });
+});
+</script>
+
+{% endblock %}

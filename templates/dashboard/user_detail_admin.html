@@ -1,0 +1,523 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin - User: {{ user.username }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="display-6 fw-bold text-primary mb-1">
+                        <i class="fas fa-user-circle me-3"></i>{{ user.username }}
+                    </h1>
+                    <p class="text-muted mb-0">
+                        <i class="fas fa-calendar-alt me-2"></i>Member since {{ user.date_joined|date:"F Y" }}
+                    </p>
+                </div>
+                <a href="{% url 'dashboard:user_list_admin' %}" 
+                   class="btn btn-outline-primary btn-lg shadow-sm hover-lift">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Users
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Status Cards -->
+    <div class="row mb-4">
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm h-100 status-card">
+                <div class="card-body text-center">
+                    <div class="status-icon {% if user.is_active %}bg-success{% else %}bg-danger{% endif %}">
+                        <i class="fas {% if user.is_active %}fa-user-check{% else %}fa-user-times{% endif %}"></i>
+                    </div>
+                    <h6 class="fw-bold mt-3 mb-1">Account Status</h6>
+                    <span class="badge {% if user.is_active %}bg-success-soft text-success{% else %}bg-danger-soft text-danger{% endif %} px-3 py-2 rounded-pill">
+                        {% if user.is_active %}Active{% else %}Inactive{% endif %}
+                    </span>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm h-100 status-card">
+                <div class="card-body text-center">
+                    <div class="status-icon {% if user.is_staff %}bg-warning{% else %}bg-secondary{% endif %}">
+                        <i class="fas {% if user.is_staff %}fa-user-shield{% else %}fa-user{% endif %}"></i>
+                    </div>
+                    <h6 class="fw-bold mt-3 mb-1">User Role</h6>
+                    <span class="badge {% if user.is_staff %}bg-warning-soft text-warning{% else %}bg-secondary-soft text-secondary{% endif %} px-3 py-2 rounded-pill">
+                        {% if user.is_staff %}Staff Member{% else %}Regular User{% endif %}
+                    </span>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm h-100 status-card">
+                <div class="card-body text-center">
+                    <div class="status-icon bg-info">
+                        <i class="fas fa-shopping-bag"></i>
+                    </div>
+                    <h6 class="fw-bold mt-3 mb-1">Total Orders</h6>
+                    <h4 class="fw-bold text-info">{{ user.orders.all|length }}</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm h-100 status-card">
+                <div class="card-body text-center">
+                    <div class="status-icon {% if user.is_superuser %}bg-danger{% else %}bg-secondary{% endif %}">
+                        <i class="fas {% if user.is_superuser %}fa-crown{% else %}fa-user-alt{% endif %}"></i>
+                    </div>
+                    <h6 class="fw-bold mt-3 mb-1">Admin Level</h6>
+                    <span class="badge {% if user.is_superuser %}bg-danger-soft text-danger{% else %}bg-secondary-soft text-secondary{% endif %} px-3 py-2 rounded-pill">
+                        {% if user.is_superuser %}Superuser{% else %}Standard{% endif %}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- User Information Card -->
+        <div class="col-lg-6 mb-4">
+            <div class="card border-0 shadow-lg h-100">
+                <div class="card-header bg-gradient-primary text-white py-3">
+                    <h5 class="mb-0 fw-bold">
+                        <i class="fas fa-id-card me-2"></i>Personal Information
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <!-- User Avatar -->
+                    <div class="text-center mb-4">
+                        <div class="user-avatar mx-auto">
+                            {{ user.username|first|upper }}
+                        </div>
+                        <h4 class="fw-bold mt-3 mb-1">{{ user.get_full_name|default:user.username }}</h4>
+                        <p class="text-muted">@{{ user.username }}</p>
+                    </div>
+
+                    <!-- User Details -->
+                    <div class="user-details">
+                        <div class="detail-item">
+                            <div class="detail-icon">
+                                <i class="fas fa-user text-primary"></i>
+                            </div>
+                            <div class="detail-content">
+                                <small class="text-muted">Username</small>
+                                <p class="fw-semibold mb-0">{{ user.username }}</p>
+                            </div>
+                        </div>
+
+                        <div class="detail-item">
+                            <div class="detail-icon">
+                                <i class="fas fa-envelope text-primary"></i>
+                            </div>
+                            <div class="detail-content">
+                                <small class="text-muted">Email Address</small>
+                                <p class="fw-semibold mb-0">{{ user.email }}</p>
+                            </div>
+                        </div>
+
+                        <div class="detail-item">
+                            <div class="detail-icon">
+                                <i class="fas fa-id-badge text-primary"></i>
+                            </div>
+                            <div class="detail-content">
+                                <small class="text-muted">Full Name</small>
+                                <p class="fw-semibold mb-0">
+                                    {% if user.first_name or user.last_name %}
+                                        {{ user.first_name }} {{ user.last_name }}
+                                    {% else %}
+                                        <span class="text-muted fst-italic">Not provided</span>
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="detail-item">
+                            <div class="detail-icon">
+                                <i class="fas fa-phone text-primary"></i>
+                            </div>
+                            <div class="detail-content">
+                                <small class="text-muted">Phone Number</small>
+                                <p class="fw-semibold mb-0">
+                                    {% if user.phone_number %}
+                                        {{ user.phone_number }}
+                                    {% else %}
+                                        <span class="text-muted fst-italic">Not provided</span>
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="detail-item">
+                            <div class="detail-icon">
+                                <i class="fas fa-calendar-plus text-primary"></i>
+                            </div>
+                            <div class="detail-content">
+                                <small class="text-muted">Member Since</small>
+                                <p class="fw-semibold mb-0">{{ user.date_joined|date:"F d, Y \a\t H:i" }}</p>
+                            </div>
+                        </div>
+
+                        <div class="detail-item mb-0">
+                            <div class="detail-icon">
+                                <i class="fas fa-clock text-primary"></i>
+                            </div>
+                            <div class="detail-content">
+                                <small class="text-muted">Last Login</small>
+                                <p class="fw-semibold mb-0">
+                                    {% if user.last_login %}
+                                        {{ user.last_login|date:"F d, Y \a\t H:i" }}
+                                    {% else %}
+                                        <span class="text-muted fst-italic">Never logged in</span>
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Orders and Activity -->
+        <div class="col-lg-6">
+            <!-- User Orders Card -->
+            <div class="card border-0 shadow-lg mb-4">
+                <div class="card-header bg-gradient-success text-white py-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0 fw-bold">
+                            <i class="fas fa-shopping-cart me-2"></i>Recent Orders
+                        </h5>
+                        <span class="badge badge-light-success">{{ user.orders.all|length }} Total</span>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    {% if user.orders.all %}
+                        <div class="orders-list">
+                            {% for order in user.orders.all|slice:":5" %}
+                                <div class="order-item">
+                                    <div class="order-info">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div>
+                                                <h6 class="fw-bold mb-1">
+                                                    <a href="{% url 'dashboard:order_detail_admin' order.pk %}" 
+                                                       class="text-decoration-none order-link">
+                                                        Order #{{ order.id }}
+                                                    </a>
+                                                </h6>
+                                                <p class="text-muted small mb-2">{{ order.created|date:"M d, Y \a\t H:i" }}</p>
+                                            </div>
+                                            <div class="text-end">
+                                                <div class="fw-bold text-success fs-6">₹{{ order.total_amount }}</div>
+                                                <span class="badge bg-primary-soft text-primary">{{ order.status }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        <div class="card-footer bg-light text-center">
+                            <a href="{% url 'dashboard:order_list_admin' %}?user={{ user.id }}" 
+                               class="btn btn-outline-success btn-sm">
+                                <i class="fas fa-eye me-1"></i>View All Orders
+                            </a>
+                        </div>
+                    {% else %}
+                        <div class="empty-state text-center py-4">
+                            <i class="fas fa-shopping-cart fa-3x text-muted mb-3"></i>
+                            <h6 class="text-muted">No Orders Yet</h6>
+                            <p class="text-muted small mb-0">This user hasn't placed any orders.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- User Addresses Card -->
+            <div class="card border-0 shadow-lg">
+                <div class="card-header bg-gradient-info text-white py-3">
+                    <h5 class="mb-0 fw-bold">
+                        <i class="fas fa-map-marker-alt me-2"></i>Saved Addresses
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    {% if user.addresses.all %}
+                        <div class="addresses-list">
+                            {% for address in user.addresses.all %}
+                                <div class="address-item">
+                                    <div class="d-flex align-items-start">
+                                        <div class="address-icon">
+                                            <i class="fas fa-home text-info"></i>
+                                        </div>
+                                        <div class="address-content flex-grow-1">
+                                            <div class="d-flex justify-content-between align-items-start">
+                                                <div>
+                                                    <p class="fw-semibold mb-1">
+                                                        {{ address.street_address }}
+                                                    </p>
+                                                    <p class="text-muted small mb-0">
+                                                        {{ address.city }}, {{ address.state }} - {{ address.zip_code }}
+                                                    </p>
+                                                </div>
+                                                {% if address.is_default %}
+                                                    <span class="badge bg-info-soft text-info">
+                                                        <i class="fas fa-star me-1"></i>Default
+                                                    </span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="empty-state text-center py-4">
+                            <i class="fas fa-map-marker-alt fa-3x text-muted mb-3"></i>
+                            <h6 class="text-muted">No Addresses Saved</h6>
+                            <p class="text-muted small mb-0">This user hasn't saved any addresses yet.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Custom CSS for enhanced user detail styling */
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.bg-gradient-success {
+    background: linear-gradient(135deg, #56ab2f 0%, #a8e6cf 100%);
+}
+
+.bg-gradient-info {
+    background: linear-gradient(135deg, #3a7bd5 0%, #00d2ff 100%);
+}
+
+.status-card {
+    transition: all 0.3s ease;
+    border-radius: 15px;
+    overflow: hidden;
+}
+
+.status-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.1) !important;
+}
+
+.status-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    color: white;
+    font-size: 1.5rem;
+}
+
+.user-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 2rem;
+    font-weight: bold;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+}
+
+.user-details {
+    space-y: 1rem;
+}
+
+.detail-item {
+    display: flex;
+    align-items: center;
+    padding: 1rem 0;
+    border-bottom: 1px solid #f1f3f5;
+}
+
+.detail-item:last-child {
+    border-bottom: none;
+}
+
+.detail-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: rgba(102, 126, 234, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 1rem;
+    font-size: 1.1rem;
+}
+
+.detail-content {
+    flex-grow: 1;
+}
+
+.detail-content small {
+    display: block;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.25rem;
+}
+
+.orders-list, .addresses-list {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.order-item, .address-item {
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid #f1f3f5;
+    transition: all 0.2s ease;
+}
+
+.order-item:hover, .address-item:hover {
+    background-color: #f8f9ff;
+}
+
+.order-item:last-child, .address-item:last-child {
+    border-bottom: none;
+}
+
+.order-link {
+    color: #667eea;
+    transition: all 0.2s ease;
+}
+
+.order-link:hover {
+    color: #764ba2;
+    text-decoration: underline !important;
+}
+
+.address-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(58, 123, 213, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 1rem;
+    font-size: 1.1rem;
+}
+
+.address-content {
+    padding-top: 0.25rem;
+}
+
+.hover-lift {
+    transition: all 0.3s ease;
+}
+
+.hover-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+.empty-state {
+    padding: 2rem 1rem;
+}
+
+/* Badge color variations */
+.bg-success-soft { background-color: #d1f2eb !important; }
+.bg-info-soft { background-color: #d6f3ff !important; }
+.bg-warning-soft { background-color: #fff3cd !important; }
+.bg-danger-soft { background-color: #fdeaea !important; }
+.bg-secondary-soft { background-color: #f8f9fa !important; }
+.bg-primary-soft { background-color: #e7f1ff !important; }
+
+.badge-light-success {
+    background-color: rgba(255,255,255,0.2) !important;
+    color: white !important;
+}
+
+.card {
+    border-radius: 15px;
+    overflow: hidden;
+}
+
+.badge {
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+/* Scrollbar styling */
+.orders-list::-webkit-scrollbar, 
+.addresses-list::-webkit-scrollbar {
+    width: 4px;
+}
+
+.orders-list::-webkit-scrollbar-track, 
+.addresses-list::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+.orders-list::-webkit-scrollbar-thumb, 
+.addresses-list::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 4px;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .display-6 {
+        font-size: 1.5rem;
+    }
+    
+    .status-card {
+        margin-bottom: 1rem;
+    }
+    
+    .user-avatar {
+        width: 60px;
+        height: 60px;
+        font-size: 1.5rem;
+    }
+    
+    .detail-item {
+        flex-direction: column;
+        align-items: flex-start;
+        text-align: left;
+    }
+    
+    .detail-icon {
+        margin-bottom: 0.5rem;
+        margin-right: 0;
+    }
+    
+    .orders-list, .addresses-list {
+        max-height: 250px;
+    }
+}
+
+/* Animation for status icons */
+.status-icon {
+    animation: fadeInScale 0.5s ease-out;
+}
+
+@keyframes fadeInScale {
+    0% {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+</style>
+{% endblock %}

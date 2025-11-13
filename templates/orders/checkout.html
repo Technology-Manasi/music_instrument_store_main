@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+{% load static %}
+
+{% block title %}Checkout{% endblock %}
+
+{% block content %}
+<h1 class="mb-4"></h1>
+
+{% if not order %}
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow p-4 mb-4">
+                <h3 class="mb-3">Your Cart Items</h3>
+                <ul class="list-group mb-3">
+                    {% for item in cart %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>{{ item.product.name }} x {{ item.quantity }}</span>
+                            <span class="fw-bold">₹{{ item.total_price|floatformat:2 }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+
+                <h3 class="mb-3">Shipping Address</h3>
+                <form method="post">
+                    {% csrf_token %}
+                    {% if addresses %}
+                        <div class="mb-3">
+                            <label class="form-label">Select an existing address:</label>
+                            {% for address in addresses %}
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="address"
+                                        id="address{{ address.id }}" value="{{ address.id }}"
+                                        {% if address.is_default or forloop.first and not default_address %}checked{% endif %}>
+                                    <label class="form-check-label" for="address{{ address.id }}">
+                                        {{ address.street_address }}, {{ address.city }}, {{ address.state }} - {{ address.zip_code }}, {{ address.country }}
+                                        {% if address.is_default %} <span class="badge bg-info">Default</span>{% endif %}
+                                    </label>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        <p class="text-center mt-3">
+                            <a href="{% url 'address_create' %}" class="btn btn-outline-secondary btn-sm">Add New Address</a>
+                            or manage your addresses in your <a href="{% url 'profile' %}">profile</a>.
+                        </p>
+                    {% else %}
+                        <div class="alert alert-warning">
+                            You have no addresses saved. Please <a href="{% url 'address_create' %}">add a new address</a> to proceed.
+                        </div>
+                    {% endif %}
+
+                    <!-- Payment Method Selection -->
+                    <h3 class="mb-3 mt-4">Select Payment Method</h3>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="payment_method" id="pay_online" value="ONLINE" checked>
+                        <label class="form-check-label" for="pay_online">Online Payment (Razorpay)</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="payment_method" id="pay_cod" value="COD">
+                        <label class="form-check-label" for="pay_cod">Cash on Delivery (COD)</label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg w-100 mt-4" {% if not addresses %}disabled{% endif %}>
+                        Place Order
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow p-4">
+                <h4 class="mb-3">Order Summary</h4>
+                <p>Total Items: <strong>{{ cart|length }}</strong></p>
+                <p>Subtotal: <strong>₹{{ subtotal|floatformat:2 }}</strong></p>
+                <p>Shipping Cost: <strong>₹{{ shipping_cost|floatformat:2 }}</strong></p> 
+                <hr>
+                <h5 class="text-primary">Grand Total: ₹{{ final_total|floatformat:2 }}</h5>
+            </div>
+        </div>
+    </div>
+
+{% else %}
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow p-4 mt-5 text-center">
+                {% if order.payment_method == 'ONLINE' %}
+                    <h2 class="mb-4">Confirm Your Payment</h2>
+                    <p class="lead">Your order <strong>#{{ order.id }}</strong> has been created. Please complete the payment of <strong>₹{{ order.total_amount|floatformat:2 }}</strong>.</p>
+                    
+                    <button id="rzp-button1" class="btn btn-success btn-lg mt-4">Pay with Razorpay</button>
+
+                    <form name="razorpay_form" action="{{ callback_url }}" method="POST" class="d-none">
+                        {% csrf_token %}
+                        <input type="hidden" name="razorpay_payment_id" id="razorpay_payment_id">
+                        <input type="hidden" name="razorpay_order_id" id="razorpay_order_id" value="{{ razorpay_order_id }}">
+                        <input type="hidden" name="razorpay_signature" id="razorpay_signature">
+                    </form>
+                {% elif order.payment_method == 'COD' %}
+                    <h2 class="mb-4">Order Placed Successfully</h2>
+                    <p class="lead">Your order <strong>#{{ order.id }}</strong> has been placed with <strong>Cash on Delivery</strong>.</p>
+                    <p>Please keep <strong>₹{{ order.total_amount|floatformat:2 }}</strong> ready at the time of delivery.</p>
+                    <a href="{% url 'orders:order_detail' order.id %}" class="btn btn-primary mt-4">View Order</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+{% if order and order.payment_method == 'ONLINE' and razorpay_key_id %}
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script>
+        const options = {
+            key: "{{ razorpay_key_id }}",
+            amount: "{{ razorpay_amount }}",
+            currency: "INR",
+            name: "Music Instrument Store",
+            description: "Payment for Order #{{ order.id }}",
+            order_id: "{{ razorpay_order_id }}",
+            callback_url: "{{ callback_url }}",
+            prefill: {
+                name: "{{ customer_name }}",
+                email: "{{ customer_email }}",
+                contact: "{{ customer_phone }}"
+            },
+            notes: {
+                address: "Music Instrument Store Office"
+            },
+            theme: {
+                color: "#3399CC"
+            },
+            handler: function (response) {
+                document.getElementById('razorpay_payment_id').value = response.razorpay_payment_id;
+                document.getElementById('razorpay_order_id').value = response.razorpay_order_id;
+                document.getElementById('razorpay_signature').value = response.razorpay_signature;
+                document.razorpay_form.submit();
+            }
+        };
+        const rzp1 = new Razorpay(options);
+        document.getElementById('rzp-button1').onclick = function (e) {
+            rzp1.open();
+            e.preventDefault();
+        };
+    </script>
+{% endif %}
+{% endblock %}

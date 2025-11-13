@@ -1,0 +1,828 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load crispy_forms_tags products_filters %}
+
+{% block title %}{{ instrument.name }}{% endblock %}
+
+{% block content %}
+    <div class="product-detail-container">
+        <div class="container-fluid px-4 py-5">
+            {# Main Product Section #}
+            <div class="row g-4 mb-5">
+                {# Product Image Section #}
+                <div class="col-lg-6">
+                    <div class="product-image-card">
+                        <div class="image-container zoomable-image">
+                            {% if instrument.image %}
+                                <img src="{{ instrument.image.url }}" class="product-main-image" alt="{{ instrument.name }}">
+                            {% else %}
+                                <img src="{% static 'images/placeholder.png' %}" class="product-main-image" alt="No image">
+                            {% endif %}
+                        </div>
+                        <div class="image-overlay">
+                            <div class="zoom-indicator">
+                                <i class="fas fa-search-plus"></i>
+                                <span>Hover to zoom</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {# Product Info Section #}
+                <div class="col-lg-6">
+                    <div class="product-info-card">
+                        <div class="product-header">
+                            <div class="product-category">
+                                <span class="category-badge">{{ instrument.category.name }}</span>
+                                <span class="brand-badge">{{ instrument.brand.name }}</span>
+                            </div>
+                            <h1 class="product-title">{{ instrument.name }}</h1>
+                        </div>
+
+                        {# Rating Section #}
+                        <div class="rating-section">
+                            <div class="stars-container">
+                                {% for i in "12345"|make_list %}
+                                    {% if forloop.counter <= instrument.average_rating|round_filter %}
+                                        <i class="fas fa-star"></i>
+                                    {% else %}
+                                        <i class="far fa-star"></i>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                            <span class="rating-count">({{ instrument.ratings.count }} reviews)</span>
+                        </div>
+
+                        {# Price Section #}
+                        <div class="price-section">
+                            <div class="current-price">₹{{ instrument.price }}</div>
+                        </div>
+
+                        {# Stock Status #}
+                        <div class="stock-section">
+                            {% if instrument.stock > 0 %}
+                                <div class="stock-badge in-stock">
+                                    <i class="fas fa-check-circle"></i>
+                                    <span>In Stock ({{ instrument.stock }} available)</span>
+                                </div>
+                            {% else %}
+                                <div class="stock-badge out-of-stock">
+                                    <i class="fas fa-times-circle"></i>
+                                    <span>Out of Stock</span>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        {# Description #}
+                        <div class="description-section">
+                            <h3>Product Description</h3>
+                            <p>{{ instrument.description|linebreaksbr }}</p>
+                        </div>
+
+                        {# Add to Cart Form #}
+                        <div class="cart-section">
+                            <form action="{% url 'cart:add_to_cart' instrument.id %}" method="post" class="cart-form">
+                                {% csrf_token %}
+                                <div class="quantity-selector">
+                                    <label for="{{ cart_product_form.quantity.id_for_label }}" class="quantity-label">Quantity:</label>
+                                    <div class="quantity-controls">
+                                        <button type="button" class="quantity-btn" id="decrement-btn">
+                                            <i class="fas fa-minus"></i>
+                                        </button>
+                                        {{ cart_product_form.quantity }}
+                                        <button type="button" class="quantity-btn" id="increment-btn">
+                                            <i class="fas fa-plus"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                {{ cart_product_form.override }}
+                                
+                                {% if instrument.stock > 0 %}
+                                    <button type="submit" class="add-to-cart-main-btn">
+                                        <i class="fas fa-cart-plus"></i>
+                                        <span>Add to Cart</span>
+                                    </button>
+                                {% else %}
+                                    <button type="button" class="add-to-cart-main-btn disabled" disabled>
+                                        <i class="fas fa-ban"></i>
+                                        <span>Out of Stock</span>
+                                    </button>
+                                {% endif %}
+                            </form>
+                        </div>
+
+                        {# Product Meta Info #}
+                        <div class="product-meta">
+                            <div class="meta-item">
+                                <i class="fas fa-calendar-plus"></i>
+                                <span>Created: {{ instrument.created|date:"M d, Y" }}</span>
+                            </div>
+                            <div class="meta-item">
+                                <i class="fas fa-edit"></i>
+                                <span>Updated: {{ instrument.updated|date:"M d, Y" }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            {# Reviews Section #}
+            <div class="row">
+                <div class="col-12">
+                    <div class="reviews-card">
+                        <div class="reviews-header">
+                            <h2>Customer Reviews</h2>
+                            <div class="reviews-summary">
+                                <div class="average-rating">
+                                    <span class="rating-number">{{ instrument.average_rating|floatformat:1 }}</span>
+                                    <div class="rating-stars">
+                                        {% for i in "12345"|make_list %}
+                                            {% if forloop.counter <= instrument.average_rating|round_filter %}
+                                                <i class="fas fa-star"></i>
+                                            {% else %}
+                                                <i class="far fa-star"></i>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        {% if messages %}
+                            {% for message in messages %}
+                                <div class="custom-alert {% if message.tags %}{{ message.tags }}{% endif %}">
+                                    <i class="fas fa-info-circle"></i>
+                                    {{ message }}
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+
+                        {% if request.user.is_authenticated %}
+                            {% if not has_rated %}
+                                <div class="rating-form-section">
+                                    <h3>Share Your Experience</h3>
+                                    <p class="form-subtitle">Help other customers by rating this product</p>
+                                    <form method="post" action="{% url 'products:rate_product' instrument.id %}" class="rating-form">
+                                        {% csrf_token %}
+                                        <div class="form-container">
+                                            {{ rating_form|crispy }}
+                                        </div>
+                                        <button type="submit" class="submit-rating-btn">
+                                            <i class="fas fa-paper-plane"></i>
+                                            <span>Submit Rating</span>
+                                        </button>
+                                    </form>
+                                </div>
+                            {% endif %}
+                        {% else %}
+                            <div class="login-prompt">
+                                <div class="login-icon">
+                                    <i class="fas fa-user-circle"></i>
+                                </div>
+                                <div class="login-content">
+                                    <h4>Join the Conversation</h4>
+                                    <p>Please <a href="{% url 'login' %}?next={{ request.path }}" class="login-link">log in</a> to rate this product and share your experience.</p>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            {# Related Products Section #}
+            <div class="row mt-5">
+                <div class="col-12">
+                    <div class="related-products-card">
+                        <div class="related-header">
+                            <h2>Related Products</h2>
+                            <p>Discover similar instruments you might like</p>
+                        </div>
+                        <div class="coming-soon">
+                            <div class="coming-soon-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <h3>Coming Soon</h3>
+                            <p>We're working on bringing you personalized product recommendations</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_head %}
+    <style>
+        /* Main Container */
+        .product-detail-container {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+
+        /* Product Image Card */
+        .product-image-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .image-container {
+            width: 100%;
+            height: 400px;
+            overflow: hidden;
+            border-radius: 15px;
+            position: relative;
+            background: #f8f9fa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .product-main-image {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            cursor: crosshair;
+        }
+
+        .zoomable-image:hover .product-main-image {
+            transform: scale(2.5);
+        }
+
+        .image-overlay {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(102, 126, 234, 0.9);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .product-image-card:hover .image-overlay {
+            opacity: 1;
+        }
+
+        .zoom-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Product Info Card */
+        .product-info-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            height: 100%;
+        }
+
+        .product-header {
+            margin-bottom: 24px;
+        }
+
+        .product-category {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .category-badge, .brand-badge {
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .category-badge {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .brand-badge {
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+            border: 2px solid rgba(102, 126, 234, 0.2);
+        }
+
+        .product-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #2d3748;
+            margin: 0;
+            line-height: 1.2;
+        }
+
+        /* Rating Section */
+        .rating-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+            padding: 16px 0;
+            border-bottom: 1px solid rgba(102, 126, 234, 0.1);
+        }
+
+        .stars-container {
+            display: flex;
+            gap: 4px;
+            font-size: 1.2rem;
+        }
+
+        .stars-container .fas.fa-star {
+            color: #ffd700;
+        }
+
+        .stars-container .far.fa-star {
+            color: #e2e8f0;
+        }
+
+        .rating-count {
+            color: #718096;
+            font-weight: 500;
+        }
+
+        /* Price Section */
+        .price-section {
+            margin-bottom: 24px;
+        }
+
+        .current-price {
+            font-size: 3rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Stock Section */
+        .stock-section {
+            margin-bottom: 32px;
+        }
+
+        .stock-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .stock-badge.in-stock {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            color: white;
+        }
+
+        .stock-badge.out-of-stock {
+            background: linear-gradient(135deg, #f56565, #e53e3e);
+            color: white;
+        }
+
+        /* Description Section */
+        .description-section {
+            margin-bottom: 32px;
+        }
+
+        .description-section h3 {
+            color: #2d3748;
+            font-weight: 700;
+            margin-bottom: 16px;
+            font-size: 1.3rem;
+        }
+
+        .description-section p {
+            color: #4a5568;
+            line-height: 1.7;
+            font-size: 1.05rem;
+        }
+
+        /* Cart Section */
+        .cart-section {
+            margin-bottom: 32px;
+        }
+
+        .quantity-selector {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .quantity-label {
+            font-weight: 600;
+            color: #2d3748;
+            margin: 0;
+            font-size: 1.1rem;
+        }
+
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            background: rgba(102, 126, 234, 0.05);
+            border-radius: 12px;
+            border: 2px solid rgba(102, 126, 234, 0.1);
+            overflow: hidden;
+        }
+
+        .quantity-btn {
+            width: 44px;
+            height: 44px;
+            border: none;
+            background: transparent;
+            color: #667eea;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .quantity-btn:hover {
+            background: rgba(102, 126, 234, 0.1);
+            color: #5a67d8;
+        }
+
+        .quantity-controls input {
+            width: 60px;
+            height: 44px;
+            text-align: center;
+            border: none;
+            background: transparent;
+            font-weight: 600;
+            color: #2d3748;
+            font-size: 1rem;
+        }
+
+        .add-to-cart-main-btn {
+            width: 100%;
+            padding: 18px 32px;
+            border: none;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .add-to-cart-main-btn:hover:not(.disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.4);
+            background: linear-gradient(135deg, #5a67d8, #6b46c1);
+        }
+
+        .add-to-cart-main-btn.disabled {
+            background: #a0aec0;
+            cursor: not-allowed;
+        }
+
+        /* Product Meta */
+        .product-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding-top: 24px;
+            border-top: 1px solid rgba(102, 126, 234, 0.1);
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #718096;
+            font-size: 0.9rem;
+        }
+
+        .meta-item i {
+            color: #667eea;
+        }
+
+        /* Reviews Card */
+        .reviews-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 32px;
+        }
+
+        .reviews-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+            padding-bottom: 24px;
+            border-bottom: 2px solid rgba(102, 126, 234, 0.1);
+        }
+
+        .reviews-header h2 {
+            color: #2d3748;
+            font-weight: 800;
+            margin: 0;
+        }
+
+        .reviews-summary {
+            text-align: right;
+        }
+
+        .average-rating {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .rating-number {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #667eea;
+        }
+
+        .rating-stars {
+            display: flex;
+            gap: 4px;
+            font-size: 1.2rem;
+        }
+
+        /* Custom Alert */
+        .custom-alert {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 24px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            font-weight: 500;
+        }
+
+        .custom-alert.success {
+            background: linear-gradient(135deg, rgba(72, 187, 120, 0.1), rgba(56, 161, 105, 0.1));
+            color: #38a169;
+            border: 1px solid rgba(56, 161, 105, 0.2);
+        }
+
+        .custom-alert.info {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+            color: #667eea;
+            border: 1px solid rgba(102, 126, 234, 0.2);
+        }
+
+        /* Rating Form */
+        .rating-form-section {
+            margin-top: 32px;
+            padding: 32px;
+            background: rgba(102, 126, 234, 0.05);
+            border-radius: 20px;
+            border: 1px solid rgba(102, 126, 234, 0.1);
+        }
+
+        .rating-form-section h3 {
+            color: #2d3748;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .form-subtitle {
+            color: #718096;
+            margin-bottom: 24px;
+        }
+
+        .submit-rating-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 32px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .submit-rating-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Login Prompt */
+        .login-prompt {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            padding: 32px;
+            background: rgba(102, 126, 234, 0.05);
+            border-radius: 20px;
+            border: 1px solid rgba(102, 126, 234, 0.1);
+            margin-top: 32px;
+        }
+
+        .login-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .login-content h4 {
+            color: #2d3748;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .login-content p {
+            color: #718096;
+            margin: 0;
+        }
+
+        .login-link {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+
+        .login-link:hover {
+            color: #5a67d8;
+            text-decoration: underline;
+        }
+
+        /* Related Products */
+        .related-products-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+        }
+
+        .related-header h2 {
+            color: #2d3748;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .related-header p {
+            color: #718096;
+            margin-bottom: 32px;
+        }
+
+        .coming-soon {
+            padding: 40px;
+        }
+
+        .coming-soon-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+            margin-bottom: 24px;
+        }
+
+        .coming-soon h3 {
+            color: #2d3748;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .coming-soon p {
+            color: #718096;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .product-title {
+                font-size: 2rem;
+            }
+            
+            .current-price {
+                font-size: 2rem;
+            }
+            
+            .product-info-card,
+            .product-image-card,
+            .reviews-card,
+            .related-products-card {
+                padding: 24px;
+            }
+            
+            .reviews-header {
+                flex-direction: column;
+                text-align: center;
+                gap: 16px;
+            }
+            
+            .login-prompt {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        /* Animation */
+        .product-image-card,
+        .product-info-card,
+        .reviews-card {
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // JavaScript for Mouse-driven Zoom
+    document.addEventListener('DOMContentLoaded', function() {
+        const imageContainer = document.querySelector('.image-container');
+        const image = imageContainer.querySelector('img');
+
+        imageContainer.addEventListener('mousemove', (e) => {
+            const rect = imageContainer.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            const xPercent = (x / rect.width) * 100;
+            const yPercent = (y / rect.height) * 100;
+
+            image.style.transformOrigin = `${xPercent}% ${yPercent}%`;
+        });
+        
+        imageContainer.addEventListener('mouseleave', () => {
+            image.style.transformOrigin = 'center center'; // Reset zoom origin
+        });
+    });
+
+    // JavaScript for Quantity Increment/Decrement
+    document.addEventListener('DOMContentLoaded', function() {
+        const decrementBtn = document.getElementById('decrement-btn');
+        const incrementBtn = document.getElementById('increment-btn');
+        const quantityInput = document.getElementById('id_quantity'); // Get the input by its generated ID
+
+        decrementBtn.addEventListener('click', () => {
+            let currentValue = parseInt(quantityInput.value);
+            if (currentValue > 1) { // Prevent quantity from going below 1
+                quantityInput.value = currentValue - 1;
+            }
+        });
+
+        incrementBtn.addEventListener('click', () => {
+            let currentValue = parseInt(quantityInput.value);
+            quantityInput.value = currentValue + 1;
+        });
+    });
+</script>
+{% endblock %}

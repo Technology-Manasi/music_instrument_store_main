@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+
+{% block title %}My Order History{% endblock %}
+
+{% block content %}
+    <div class="container py-5">
+        <h1 class="mb-5 text-center fw-bold text-primary display-5">My Order History</h1>
+
+        {% if orders %}
+            <div class="row justify-content-center">
+                <div class="col-md-10 col-lg-8">
+                    {% for order in orders %}
+                        <div class="card mb-4 shadow border-0 order-card">
+                            <a href="{% url 'orders:order_detail' order.id %}" class="card-body text-decoration-none text-dark p-4">
+                                <div class="d-flex w-100 justify-content-between align-items-start mb-3">
+                                    <h5 class="card-title mb-1 fw-bold text-dark">Order #{{ order.id }}</h5>
+                                    <small class="text-muted badge bg-light text-dark px-3 py-2 rounded-pill">{{ order.created|date:"M d, Y" }}</small>
+                                </div>
+                                
+                                <div class="row align-items-center mb-3">
+                                    <div class="col-sm-6">
+                                        <p class="card-text mb-2 fs-6">
+                                            <span class="text-muted me-2">Total:</span>
+                                            <strong class="text-success fs-4 fw-bold">₹{{ order.total_amount }}</strong>
+                                        </p>
+                                    </div>
+                                    <div class="col-sm-6 text-sm-end">
+                                        <div class="d-inline-flex align-items-center gap-2">
+                                            {% if order.status == 'Pending' %}
+                                                <span class="badge bg-warning text-dark rounded-pill px-3 py-2 fs-6 fw-semibold">{{ order.status }}</span>
+                                            {% elif order.status == 'Processed' %}
+                                                <span class="badge bg-info rounded-pill px-3 py-2 fs-6 fw-semibold">{{ order.status }}</span>
+                                            {% elif order.status == 'Shipped' %}
+                                                <span class="badge bg-primary rounded-pill px-3 py-2 fs-6 fw-semibold">{{ order.status }}</span>
+                                            {% elif order.status == 'Delivered' %}
+                                                <span class="badge bg-success rounded-pill px-3 py-2 fs-6 fw-semibold">{{ order.status }}</span>
+                                            {% elif order.status == 'Cancelled' %}
+                                                <span class="badge bg-danger rounded-pill px-3 py-2 fs-6 fw-semibold">{{ order.status }}</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary rounded-pill px-3 py-2 fs-6 fw-semibold">{{ order.status }}</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex justify-content-between align-items-center pt-3 border-top border-light">
+                                    <div>
+                                        <span class="text-muted me-2 fs-6">Payment:</span>
+                                        {% if order.paid %}
+                                            <span class="badge bg-success rounded-pill px-3 py-1 fs-6">Paid</span>
+                                        {% else %}
+                                            <span class="badge bg-danger rounded-pill px-3 py-1 fs-6">Unpaid</span>
+                                        {% endif %}
+                                    </div>
+                                    <small class="text-muted fw-medium">
+                                        <span class="me-1">View Details</span>
+                                        <i class="fas fa-arrow-right"></i>
+                                    </small>
+                                </div>
+                            </a>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% else %}
+            <div class="row justify-content-center">
+                <div class="col-md-6">
+                    <div class="alert alert-light border-0 text-center py-5 shadow-sm empty-state">
+                        <div class="mb-4">
+                            <i class="fas fa-shopping-bag text-muted opacity-50" style="font-size: 3.5rem;"></i>
+                        </div>
+                        <h4 class="text-muted mb-3">No Orders Found</h4>
+                        <p class="text-muted mb-0">You haven't placed any orders yet. Start shopping to see your order history here!</p>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <style>
+        .order-card {
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(0,0,0,0.08) !important;
+        }
+        
+        .order-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15) !important;
+        }
+        
+        .order-card .card-body:hover {
+            background: linear-gradient(135deg, rgba(0,123,255,0.02), rgba(40,167,69,0.02));
+        }
+        
+        .badge {
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+        
+        .empty-state {
+            border-radius: 15px;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+        }
+        
+        .display-5 {
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .fa-arrow-right {
+            transition: transform 0.3s ease;
+        }
+        
+        .card-body:hover .fa-arrow-right {
+            transform: translateX(3px);
+        }
+        
+        .text-success {
+            color: #198754 !important;
+        }
+        
+        .card-title {
+            color: #212529 !important;
+        }
+    </style>
+{% endblock %}

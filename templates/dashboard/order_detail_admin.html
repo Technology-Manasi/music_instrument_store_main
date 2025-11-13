@@ -1,0 +1,293 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+{% load static %}
+
+{% block title %}Admin - Order #{{ order.id }}{% endblock %}
+
+{% block content %}
+    <div class="min-vh-100" style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);">
+        <div class="container-fluid py-5">
+            <div class="row mb-5">
+                <div class="col-12">
+                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+                        <div class="d-flex align-items-center">
+                            <div class="rounded-circle me-4 d-flex align-items-center justify-content-center"
+                                 style="width: 60px; height: 60px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                                <i class="fas fa-receipt text-white fs-4"></i>
+                            </div>
+                            <div>
+                                <h1 class="display-6 fw-bold mb-1" style="color: #2c3e50;">
+                                    Order #{{ order.id }}
+                                </h1>
+                                <p class="text-muted mb-0">Complete order details and management</p>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-3 flex-wrap">
+                            <a href="{% url 'dashboard:order_list_admin' %}"
+                               class="btn btn-outline-secondary btn-lg px-4 py-2 rounded-pill">
+                                <i class="fas fa-arrow-left me-2"></i>Back to Orders
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-8">
+                    <div class="card border-0 shadow-lg rounded-4 mb-4"
+                         style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);">
+                        <div class="card-header bg-transparent border-0 p-4">
+                            <h3 class="mb-0 fw-bold d-flex align-items-center" style="color: #2c3e50;">
+                                <i class="fas fa-info-circle me-3 text-primary"></i>
+                                Order Information
+                            </h3>
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="row g-4">
+                                <div class="col-md-6">
+                                    <div class="info-item">
+                                        <label class="text-muted small fw-semibold mb-1">ORDER ID</label>
+                                        <p class="fw-bold mb-3">#{{ order.id }}</p>
+                                    </div>
+                                    <div class="info-item">
+                                        <label class="text-muted small fw-semibold mb-1">CUSTOMER</label>
+                                        <p class="mb-3">
+                                            <a href="{% url 'dashboard:user_detail_admin' order.user.pk %}"
+                                               class="text-decoration-none fw-semibold">
+                                                {{ order.user.username }}
+                                            </a>
+                                            <br>
+                                            <small class="text-muted">{{ order.user.email }}</small>
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="info-item">
+                                        <label class="text-muted small fw-semibold mb-1">ORDER DATE</label>
+                                        <p class="fw-bold mb-3">{{ order.created|date:"M d, Y P" }}</p>
+                                    </div>
+                                    <div class="info-item">
+                                        <label class="text-muted small fw-semibold mb-1">TOTAL AMOUNT</label>
+                                        <p class="fw-bold fs-4 mb-3" style="color: #667eea;">₹{{ order.total_amount }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="info-item">
+                                <label class="text-muted small fw-semibold mb-2">PAYMENT STATUS</label>
+                                <div>
+                                    {% if order.paid %}
+                                        <span class="badge rounded-pill px-3 py-2 fs-6"
+                                              style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%); color: white;">
+                                            <i class="fas fa-check-circle me-1"></i>Paid
+                                        </span>
+                                    {% else %}
+                                        <span class="badge rounded-pill px-3 py-2 fs-6"
+                                              style="background: linear-gradient(135deg, #dc3545 0%, #e74c3c 100%); color: white;">
+                                            <i class="fas fa-times-circle me-1"></i>Unpaid
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card border-0 shadow-lg rounded-4 mb-4"
+                         style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);">
+                        <div class="card-header bg-transparent border-0 p-4">
+                            <h4 class="mb-0 fw-bold d-flex align-items-center" style="color: #2c3e50;">
+                                <i class="fas fa-edit me-3 text-warning"></i>
+                                Update Order Status
+                            </h4>
+                        </div>
+                        <div class="card-body p-4">
+                            <form method="post" action="{% url 'dashboard:order_detail_admin' order.pk %}">
+                                {% csrf_token %}
+                                <div class="form-fields mb-4">
+                                    {{ form|crispy }}
+                                </div>
+                                <button type="submit"
+                                        class="btn btn-lg px-4 py-3 rounded-pill fw-semibold shadow-sm"
+                                        style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; color: white;">
+                                    <i class="fas fa-sync-alt me-2"></i>Update Status
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="card border-0 shadow-lg rounded-4"
+                         style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);">
+                        <div class="card-header bg-transparent border-0 p-4">
+                            <h4 class="mb-0 fw-bold d-flex align-items-center" style="color: #2c3e50;">
+                                <i class="fas fa-shopping-cart me-3 text-success"></i>
+                                Order Items
+                            </h4>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="list-group list-group-flush">
+                                {% for item in order.items.all %}
+                                    <div class="list-group-item border-0 py-4 px-4 item-hover" style="transition: all 0.3s ease;">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div class="d-flex align-items-center flex-grow-1">
+                                                <a href="{% url 'dashboard:product_update_admin' item.product.pk %}" class="text-decoration-none">
+                                                    <div class="position-relative">
+                                                        {% if item.product.image %}
+                                                            <img src="{{ item.product.image.url }}"
+                                                                 alt="{{ item.product.name }}"
+                                                                 class="rounded-3 shadow-sm"
+                                                                 style="width: 80px; height: 80px; object-fit: cover;">
+                                                        {% else %}
+                                                            <img src="{% static 'images/placeholder.png' %}"
+                                                                 alt="No image"
+                                                                 class="rounded-3 shadow-sm"
+                                                                 style="width: 80px; height: 80px; object-fit: cover;">
+                                                        {% endif %}
+                                                        <div class="position-absolute top-0 end-0 translate-middle">
+                                                            <span class="badge rounded-pill bg-primary">{{ item.quantity }}</span>
+                                                        </div>
+                                                    </div>
+                                                </a>
+                                                <div class="ms-4">
+                                                    <a href="{% url 'dashboard:product_update_admin' item.product.pk %}"
+                                                       class="text-decoration-none">
+                                                        <h6 class="fw-bold mb-1" style="color: #2c3e50;">{{ item.product.name }}</h6>
+                                                    </a>
+                                                    <div class="d-flex align-items-center gap-3">
+                                                        <span class="badge bg-light text-dark rounded-pill px-3 py-2">
+                                                             <i class="fas fa-cube me-1"></i>Qty: {{ item.quantity }}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="text-end">
+                                                <h5 class="fw-bold mb-0" style="color: #667eea;">₹{{ item.get_cost }}</h5>
+                                                <small class="text-muted">Total</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="card border-0 shadow-lg rounded-4 mb-4"
+                         style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);">
+                        <div class="card-header bg-transparent border-0 p-4">
+                            <h3 class="mb-0 fw-bold d-flex align-items-center" style="color: #2c3e50;">
+                                <i class="fas fa-map-marker-alt me-3 text-danger"></i>
+                                Shipping Address
+                            </h3>
+                        </div>
+                        <div class="card-body p-4">
+                            {% if order.address %}
+                                <div class="address-card p-3 rounded-3" style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);">
+                                    <h6 class="fw-bold mb-2" style="color: #2c3e50;">
+                                        <i class="fas fa-user me-2"></i>
+                                        {{ order.address.user.get_full_name|default:order.address.user.username }}
+                                    </h6>
+                                    <p class="mb-1"><i class="fas fa-home me-2 text-muted"></i>{{ order.address.street_address }}</p>
+                                    <p class="mb-1"><i class="fas fa-city me-2 text-muted"></i>{{ order.address.city }}, {{ order.address.state }} - {{ order.address.zip_code }}</p>
+                                    <p class="mb-2"><i class="fas fa-flag me-2 text-muted"></i>{{ order.address.country }}</p>
+                                    {% if order.address.phone_number %}
+                                        <p class="mb-0"><i class="fas fa-phone me-2 text-muted"></i>{{ order.address.phone_number }}</p>
+                                    {% endif %}
+                                </div>
+                            {% else %}
+                                <div class="text-center py-4">
+                                    <i class="fas fa-map-marker-alt display-4 text-muted mb-3"></i>
+                                    <p class="text-muted mb-0">No delivery address provided for this order.</p>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        /* Form Field Styling */
+        .form-fields .form-control,
+        .form-fields .form-select {
+            border-radius: 12px;
+            border: 2px solid #e9ecef;
+            padding: 12px 16px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .form-fields .form-control:focus,
+        .form-fields .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+
+        .form-fields label {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 8px;
+        }
+
+        /* Item Hover Effects */
+        .item-hover:hover {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Button Hover Effects */
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Card Animations */
+        .card {
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .display-6 {
+                font-size: 1.5rem;
+            }
+
+            .d-flex.gap-3 {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+
+        /* Info Item Styling */
+        .info-item {
+            position: relative;
+            padding-bottom: 1rem;
+        }
+
+        .info-item:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, rgba(102, 126, 234, 0.2) 0%, transparent 100%);
+        }
+    </style>
+{% endblock %}

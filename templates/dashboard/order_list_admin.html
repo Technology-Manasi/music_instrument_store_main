@@ -1,0 +1,340 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin - Orders{% endblock %}
+
+{% block content %}
+    <div class="min-vh-100" style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);">
+        <div class="container-fluid py-5">
+            <!-- Header Section -->
+            <div class="row mb-5">
+                <div class="col-12">
+                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+                        <div class="d-flex align-items-center">
+                            <div class="rounded-circle me-4 d-flex align-items-center justify-content-center" 
+                                 style="width: 60px; height: 60px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                                <i class="fas fa-shopping-cart text-white fs-4"></i>
+                            </div>
+                            <div>
+                                <h1 class="display-6 fw-bold mb-1" style="color: #2c3e50;">
+                                    Order Management
+                                </h1>
+                                <p class="text-muted mb-0">Monitor and manage customer orders</p>
+                            </div>
+                        </div>
+                        <div class="d-none d-md-block">
+                            <div class="bg-white rounded-pill px-4 py-2 shadow-sm">
+                                <i class="fas fa-receipt me-2 text-primary"></i>
+                                <span class="fw-semibold">{{ orders.count }} Orders</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="d-flex flex-wrap gap-3 align-items-center justify-content-between">
+                        <a href="{% url 'dashboard:dashboard_home' %}" 
+                           class="btn btn-outline-secondary btn-lg px-4 py-2 rounded-pill">
+                            <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                        </a>
+                        
+                        <!-- Filter Buttons (Optional - can be made functional) -->
+                        <div class="d-flex gap-2 flex-wrap">
+                            <button class="btn btn-outline-primary btn-sm rounded-pill" disabled>
+                                <i class="fas fa-filter me-1"></i>All Orders
+                            </button>
+                            <button class="btn btn-outline-warning btn-sm rounded-pill" disabled>
+                                <i class="fas fa-clock me-1"></i>Pending
+                            </button>
+                            <button class="btn btn-outline-success btn-sm rounded-pill" disabled>
+                                <i class="fas fa-check me-1"></i>Delivered
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Orders Table Card -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card border-0 shadow-lg rounded-4" style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);">
+                        <div class="card-header bg-transparent border-0 p-4">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <h5 class="mb-0 fw-bold" style="color: #2c3e50;">
+                                    <i class="fas fa-list-ul me-2 text-primary"></i>Orders Overview
+                                </h5>
+                                <div class="d-flex gap-2">
+                                    <button class="btn btn-outline-primary btn-sm rounded-pill" disabled>
+                                        <i class="fas fa-download me-1"></i>Export
+                                    </button>
+                                    <button class="btn btn-outline-primary btn-sm rounded-pill" disabled>
+                                        <i class="fas fa-search me-1"></i>Search
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0">
+                                    <thead style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                                        <tr>
+                                            <th scope="col" class="text-white fw-semibold py-4 px-4 border-0">
+                                                <i class="fas fa-hashtag me-2"></i>Order ID
+                                            </th>
+                                            <th scope="col" class="text-white fw-semibold py-4 px-4 border-0">
+                                                <i class="fas fa-user me-2"></i>Customer
+                                            </th>
+                                            <th scope="col" class="text-white fw-semibold py-4 px-4 border-0">
+                                                <i class="fas fa-calendar me-2"></i>Date
+                                            </th>
+                                            <th scope="col" class="text-white fw-semibold py-4 px-4 border-0">
+                                                <i class="fas fa-rupee-sign me-2"></i>Total
+                                            </th>
+                                            <th scope="col" class="text-white fw-semibold py-4 px-4 border-0 text-center">
+                                                <i class="fas fa-credit-card me-2"></i>Payment
+                                            </th>
+                                            <th scope="col" class="text-white fw-semibold py-4 px-4 border-0 text-center">
+                                                <i class="fas fa-truck me-2"></i>Status
+                                            </th>
+                                            <th scope="col" class="text-white fw-semibold py-4 px-4 border-0 text-center">
+                                                <i class="fas fa-cogs me-2"></i>Actions
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for order in orders %}
+                                            <tr class="table-row-hover" style="transition: all 0.3s ease;">
+                                                <td class="px-4 py-4">
+                                                    <div class="d-flex align-items-center">
+                                                        <div class="rounded-circle me-3 d-flex align-items-center justify-content-center" 
+                                                             style="width: 35px; height: 35px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                                                            <i class="fas fa-receipt text-white" style="font-size: 12px;"></i>
+                                                        </div>
+                                                        <span class="fw-bold">#{{ order.id }}</span>
+                                                    </div>
+                                                </td>
+                                                <td class="px-4 py-4">
+                                                    <div class="d-flex align-items-center">
+                                                        <div class="rounded-circle me-3 d-flex align-items-center justify-content-center" 
+                                                             style="width: 40px; height: 40px; background: linear-gradient(135deg, #28a745 0%, #20c997 100%);">
+                                                            <i class="fas fa-user text-white"></i>
+                                                        </div>
+                                                        <div>
+                                                            <h6 class="mb-0 fw-semibold">{{ order.user.username }}</h6>
+                                                            <small class="text-muted">Customer</small>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td class="px-4 py-4">
+                                                    <div class="d-flex flex-column">
+                                                        <span class="fw-semibold">{{ order.created|date:"M d, Y" }}</span>
+                                                        <small class="text-muted">{{ order.created|date:"H:i" }}</small>
+                                                    </div>
+                                                </td>
+                                                <td class="px-4 py-4">
+                                                    <span class="fw-bold fs-6" style="color: #667eea;">₹{{ order.total_amount }}</span>
+                                                </td>
+                                                <td class="px-4 py-4 text-center">
+                                                    {% if order.paid %}
+                                                        <span class="badge rounded-pill px-3 py-2" 
+                                                              style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%); color: white;">
+                                                            <i class="fas fa-check-circle me-1"></i>Paid
+                                                        </span>
+                                                    {% else %}
+                                                        <span class="badge rounded-pill px-3 py-2" 
+                                                              style="background: linear-gradient(135deg, #dc3545 0%, #e74c3c 100%); color: white;">
+                                                            <i class="fas fa-times-circle me-1"></i>Unpaid
+                                                        </span>
+                                                    {% endif %}
+                                                </td>
+                                                <td class="px-4 py-4 text-center">
+                                                    {% if order.status == 'Pending' %}
+                                                        <span class="badge rounded-pill px-3 py-2" 
+                                                              style="background: linear-gradient(135deg, #ffc107 0%, #ffb300 100%); color: #212529;">
+                                                            <i class="fas fa-clock me-1"></i>{{ order.status }}
+                                                        </span>
+                                                    {% elif order.status == 'Processed' %}
+                                                        <span class="badge rounded-pill px-3 py-2" 
+                                                              style="background: linear-gradient(135deg, #17a2b8 0%, #138496 100%); color: white;">
+                                                            <i class="fas fa-cogs me-1"></i>{{ order.status }}
+                                                        </span>
+                                                    {% elif order.status == 'Shipped' %}
+                                                        <span class="badge rounded-pill px-3 py-2" 
+                                                              style="background: linear-gradient(135deg, #007bff 0%, #0056b3 100%); color: white;">
+                                                            <i class="fas fa-shipping-fast me-1"></i>{{ order.status }}
+                                                        </span>
+                                                    {% elif order.status == 'Delivered' %}
+                                                        <span class="badge rounded-pill px-3 py-2" 
+                                                              style="background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%); color: white;">
+                                                            <i class="fas fa-check-double me-1"></i>{{ order.status }}
+                                                        </span>
+                                                    {% elif order.status == 'Cancelled' %}
+                                                        <span class="badge rounded-pill px-3 py-2" 
+                                                              style="background: linear-gradient(135deg, #dc3545 0%, #c82333 100%); color: white;">
+                                                            <i class="fas fa-ban me-1"></i>{{ order.status }}
+                                                        </span>
+                                                    {% else %}
+                                                        <span class="badge rounded-pill px-3 py-2" 
+                                                              style="background: linear-gradient(135deg, #6c757d 0%, #545b62 100%); color: white;">
+                                                            <i class="fas fa-question me-1"></i>{{ order.status }}
+                                                        </span>
+                                                    {% endif %}
+                                                </td>
+                                                <td class="px-4 py-4 text-center">
+                                                    <a href="{% url 'dashboard:order_detail_admin' order.pk %}" 
+                                                       class="btn btn-outline-primary btn-sm rounded-pill px-3 py-2 fw-semibold">
+                                                        <i class="fas fa-eye me-1"></i>View Details
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        {% empty %}
+                                            <tr>
+                                                <td colspan="7" class="text-center py-5">
+                                                    <div class="empty-state">
+                                                        <i class="fas fa-shopping-cart display-1 text-muted mb-3"></i>
+                                                        <h5 class="text-muted mb-2">No orders found</h5>
+                                                        <p class="text-muted mb-4">Orders will appear here once customers start placing them</p>
+                                                        <div class="bg-light rounded-pill px-4 py-2 d-inline-block">
+                                                            <i class="fas fa-info-circle me-2 text-primary"></i>
+                                                            <span class="text-muted">Check back later for new orders</span>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        /* Table Row Hover Effects */
+        .table-row-hover:hover {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Button Hover Effects */
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+        }
+        
+        /* Badge Hover Effects */
+        .badge:hover {
+            transform: scale(1.05);
+            transition: transform 0.2s ease;
+        }
+        
+        /* Card Animation */
+        .card {
+            animation: slideUp 0.6s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Empty State Animation */
+        .empty-state i {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 0.5; }
+            50% { opacity: 1; }
+            100% { opacity: 0.5; }
+        }
+        
+        /* Status Badge Animations */
+        .badge {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .badge::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .badge:hover::before {
+            left: 100%;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .display-6 {
+                font-size: 1.5rem;
+            }
+            
+            .table-responsive {
+                font-size: 0.875rem;
+            }
+            
+            .badge {
+                font-size: 0.7rem;
+                padding: 0.4rem 0.8rem !important;
+            }
+            
+            .btn-sm {
+                font-size: 0.75rem;
+                padding: 0.375rem 0.75rem;
+            }
+            
+            .card-header .d-flex {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+        
+        /* Custom Scrollbar */
+        .table-responsive::-webkit-scrollbar {
+            height: 8px;
+        }
+        
+        .table-responsive::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        .table-responsive::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+        }
+        
+        .table-responsive::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+        }
+        
+        /* Avatar Circle Animations */
+        .rounded-circle {
+            transition: all 0.3s ease;
+        }
+        
+        .table-row-hover:hover .rounded-circle {
+            transform: scale(1.1) rotate(5deg);
+        }
+    </style>
+{% endblock %}

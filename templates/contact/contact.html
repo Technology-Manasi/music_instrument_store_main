@@ -1,0 +1,441 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    @keyframes gradientShift {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+    }
+
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+    }
+
+    .animate-fadeInUp {
+        animation: fadeInUp 0.6s ease-out;
+    }
+
+    .contact-container {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .contact-container::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(102, 126, 234, 0.1) 0%, transparent 50%);
+        animation: float 6s ease-in-out infinite;
+        z-index: 1;
+    }
+
+    .contact-card {
+        position: relative;
+        z-index: 2;
+        max-width: 600px;
+        margin: 0 auto;
+        border: none;
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 
+            0 25px 50px -12px rgba(0, 0, 0, 0.15),
+            0 0 0 1px rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(20px);
+        background: rgba(255, 255, 255, 0.95);
+        transition: all 0.3s ease;
+    }
+
+    .contact-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 
+            0 32px 64px -12px rgba(0, 0, 0, 0.2),
+            0 0 0 1px rgba(255, 255, 255, 0.9);
+    }
+
+    .contact-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #f5576c 75%, #4facfe 100%);
+        background-size: 300% 300%;
+        animation: gradientShift 8s ease infinite;
+        padding: 3rem 2rem;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .contact-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 100%);
+        z-index: 1;
+    }
+
+    .contact-header .content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .contact-title {
+        font-size: 2.5rem;
+        font-weight: 900;
+        letter-spacing: -0.02em;
+        background: linear-gradient(135deg, #fff 0%, #f8f9ff 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 1rem;
+        animation: pulse 3s ease-in-out infinite;
+    }
+
+    .contact-subtitle {
+        font-size: 1.1rem;
+        font-weight: 300;
+        opacity: 0.9;
+        color: white;
+    }
+
+    .contact-body {
+        padding: 2.5rem 2rem;
+        background: linear-gradient(180deg, #ffffff 0%, #f8fafc 50%, #f1f5f9 100%);
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+        position: relative;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        font-size: 0.95rem;
+        letter-spacing: 0.02em;
+    }
+
+    .form-label .icon {
+        margin-right: 0.5rem;
+        width: 18px;
+        height: 18px;
+        fill: #667eea;
+    }
+
+    .form-control {
+        border: 2px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 0.875rem 1rem;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(10px);
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 
+            0 0 0 3px rgba(102, 126, 234, 0.1),
+            0 4px 12px rgba(102, 126, 234, 0.15);
+        background: rgba(255, 255, 255, 0.95);
+        transform: translateY(-1px);
+    }
+
+    .form-control:hover {
+        border-color: #9ca3af;
+        transform: translateY(-1px);
+    }
+
+    textarea.form-control {
+        min-height: 120px;
+        resize: vertical;
+    }
+
+    .submit-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        border-radius: 12px;
+        padding: 1rem 2rem;
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: white;
+        width: 100%;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        letter-spacing: 0.02em;
+    }
+
+    .submit-btn::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+        transition: left 0.5s ease;
+    }
+
+    .submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 24px rgba(102, 126, 234, 0.3);
+        background: linear-gradient(135deg, #5a67d8 0%, #6b46c1 100%);
+    }
+
+    .submit-btn:hover::before {
+        left: 100%;
+    }
+
+    .submit-btn:active {
+        transform: translateY(0);
+    }
+
+    .submit-btn .icon {
+        margin-right: 0.5rem;
+        width: 20px;
+        height: 20px;
+        fill: currentColor;
+    }
+
+    .alert {
+        border: none;
+        border-radius: 12px;
+        padding: 1rem 1.25rem;
+        margin-bottom: 1.5rem;
+        font-weight: 500;
+        backdrop-filter: blur(10px);
+    }
+
+    .alert-success {
+        background: rgba(16, 185, 129, 0.1);
+        color: #047857;
+        border-left: 4px solid #10b981;
+    }
+
+    .alert-warning {
+        background: rgba(245, 158, 11, 0.1);
+        color: #92400e;
+        border-left: 4px solid #f59e0b;
+    }
+
+    .alert-error, .alert-danger {
+        background: rgba(239, 68, 68, 0.1);
+        color: #b91c1c;
+        border-left: 4px solid #ef4444;
+    }
+
+    .login-prompt {
+        text-align: center;
+        padding: 2rem;
+        background: linear-gradient(135deg, rgba(251, 191, 36, 0.1) 0%, rgba(245, 158, 11, 0.05) 100%);
+        border-radius: 16px;
+        border: 2px dashed rgba(245, 158, 11, 0.3);
+        margin-top: 1rem;
+    }
+
+    .login-prompt .icon {
+        width: 48px;
+        height: 48px;
+        fill: #f59e0b;
+        margin-bottom: 1rem;
+        animation: float 2s ease-in-out infinite;
+    }
+
+    .login-link {
+        color: #667eea;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+    .login-link:hover {
+        color: #5a67d8;
+        text-decoration: underline;
+    }
+
+    .contact-footer {
+        background: #f1f5f9;
+        padding: 1.5rem 2rem;
+        text-align: center;
+        border-top: 1px solid rgba(229, 231, 235, 0.5);
+    }
+
+    .footer-text {
+        color: #6b7280;
+        font-size: 0.9rem;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .footer-text .icon {
+        width: 16px;
+        height: 16px;
+        fill: #10b981;
+        margin-right: 0.5rem;
+    }
+
+    @media (max-width: 768px) {
+        .contact-container {
+            padding: 1rem;
+        }
+        
+        .contact-title {
+            font-size: 2rem;
+        }
+        
+        .contact-body {
+            padding: 1.5rem;
+        }
+        
+        .contact-header {
+            padding: 2rem 1.5rem;
+        }
+    }
+</style>
+
+<div class="contact-container">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-10 col-lg-8">
+                <div class="contact-card">
+                    <div class="contact-header">
+                        <div class="content">
+                            <h2 class="contact-title">Contact Us</h2>
+                            <p class="contact-subtitle">We'd love to hear from you. Drop us a line!</p>
+                        </div>
+                    </div>
+
+                    <div class="contact-body">
+                        <!-- ✅ Show messages -->
+                        {% if messages %}
+                            {% for message in messages %}
+                                <div class="alert alert-{{ message.tags }}">
+                                    {{ message }}
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+
+                        <!-- ✅ Check if user is logged in -->
+                        {% if user.is_authenticated %}
+                            <form method="post" class="needs-validation animate-fadeInUp" novalidate>
+                                {% csrf_token %}
+
+                                <!-- Name -->
+                                <div class="form-group">
+                                    <label for="{{ form.name.id_for_label }}" class="form-label">
+                                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                            <circle cx="12" cy="7" r="4"></circle>
+                                        </svg>
+                                        Your Name
+                                    </label>
+                                    {{ form.name }}
+                                </div>
+
+                                <!-- Email -->
+                                <div class="form-group">
+                                    <label for="{{ form.email.id_for_label }}" class="form-label">
+                                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                                            <polyline points="22,6 12,13 2,6"></polyline>
+                                        </svg>
+                                        Your Email
+                                    </label>
+                                    {{ form.email }}
+                                </div>
+
+                                <!-- Subject -->
+                                <div class="form-group">
+                                    <label for="{{ form.subject.id_for_label }}" class="form-label">
+                                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                                        </svg>
+                                        Subject
+                                    </label>
+                                    {{ form.subject }}
+                                </div>
+
+                                <!-- Message -->
+                                <div class="form-group">
+                                    <label for="{{ form.message.id_for_label }}" class="form-label">
+                                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                            <polyline points="14,2 14,8 20,8"></polyline>
+                                            <line x1="16" y1="13" x2="8" y2="13"></line>
+                                            <line x1="16" y1="17" x2="8" y2="17"></line>
+                                            <polyline points="10,9 9,9 8,9"></polyline>
+                                        </svg>
+                                        Message
+                                    </label>
+                                    {{ form.message }}
+                                </div>
+
+                                <!-- Submit -->
+                                <div class="d-grid">
+                                    <button type="submit" class="submit-btn">
+                                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <line x1="22" y1="2" x2="11" y2="13"></line>
+                                            <polygon points="22,2 15,22 11,13 2,9 22,2"></polygon>
+                                        </svg>
+                                        Send Message
+                                    </button>
+                                </div>
+                            </form>
+                        {% else %}
+                            <!-- If not logged in -->
+                            <div class="login-prompt">
+                                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M9 12l2 2 4-4"></path>
+                                    <path d="M21 12c.552 0 1-.448 1-1V5c0-.552-.448-1-1-1h-8c-.552 0-1 .448-1 1v6c0 .552.448 1 1 1h8zM3 12c-.552 0-1-.448-1-1V5c0-.552.448-1 1-1h8c.552 0 1 .448 1 1v6c0 .552-.448 1-1 1H3z"></path>
+                                </svg>
+                                <p>Please <a href="{% url 'login' %}" class="login-link">log in</a> to access the contact form.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="contact-footer">
+                        <p class="footer-text">
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                                <path d="M9 12l2 2 4-4"></path>
+                            </svg>
+                            Your information is secure & never shared.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
